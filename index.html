@@ -1,220 +1,478 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>뭐먹픽 - 오늘 뭐 먹지 고민 끝</title>
-  <meta name="description" content="뭐먹픽은 요즘 뜨는 메뉴에서 오늘 먹을 메뉴 세 가지를 골라 주는 음식 추천 앱입니다.">
-  <link rel="canonical" href="https://mumeokpick.kr/">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body class="review">
-  <div class="review-bar"><div class="wrap">검토용 표시: <span class="k-todo">노란색</span> 채워야 할 빈칸, <span class="k-guess">파란색</span> 추측한 내용. 공개 전에 정리하세요.</div></div>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뭐먹픽 - 오늘 뭐 먹지 고민 끝</title>
+<meta name="description" content="점심, 저녁 메뉴를 요즘 뜨는 메뉴에서 세 개 골라 드려요. 설치 없이 바로 써요.">
+<link rel="canonical" href="https://mumeokpick.kr/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+  /* 한 줄 세로 배치, 폭 480px, 아래에 아이콘 탭 두 개. 테두리 대신 채움과 옅은 그림자로 덩어리를 나눈다.
+     오렌지는 선택된 상태와 "이걸로!", 검정은 화면에서 가장 큰 동작 하나, 초록은 "검색이 늘었다" 표시에만 쓴다. */
+  :root {
+    --bg: #FFF8F0; --card: #FFFFFF; --soft: #F3ECE2; --line: #F1E9DE; --text: #242424; --sub: #6F665C;
+    --accent: #FF6B35; --accent-ink: #B93E0B; --accent-soft: #FFE6D9;
+    --ink: #242424; --on-ink: #FFFFFF; --fresh: #2F7D48; --fresh-soft: #E3F1E6;
+    --shadow: 0 1px 2px rgba(36, 36, 36, .05), 0 6px 16px rgba(36, 36, 36, .05);
+    --font: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1B1815; --card: #26221E; --soft: #2F2A25; --line: #3A342D; --text: #F5EFE7; --sub: #B5AA9D;
+      --accent: #FF7A47; --accent-ink: #FF9A70; --accent-soft: #3D271B;
+      --ink: #F5EFE7; --on-ink: #1B1815; --fresh: #86CE99; --fresh-soft: #22331F;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1B1815; --card: #26221E; --soft: #2F2A25; --line: #3A342D; --text: #F5EFE7; --sub: #B5AA9D;
+    --accent: #FF7A47; --accent-ink: #FF9A70; --accent-soft: #3D271B;
+    --ink: #F5EFE7; --on-ink: #1B1815; --fresh: #86CE99; --fresh-soft: #22331F;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--font); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="index.html">뭐먹픽</a>
-      <nav class="nav" aria-label="주요 메뉴">
-        <a href="index.html" aria-current="page">앱 소개</a>
-        <a href="privacy.html">개인정보처리방침</a>
-        <a href="contact.html">연락처</a>
-      </nav>
+  .app { max-width: 480px; margin: 0 auto; padding-block: 12px 84px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { font-weight: 800; font-size: 20px; }
+  .mealsw { display: flex; padding: 3px; border-radius: 999px; background: var(--soft); }
+  .mealsw button { min-width: 58px; min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--sub); font-weight: 600; font-size: 15px; }
+  .mealsw button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+  h1 { margin: 12px 0 0; font-size: 23px; line-height: 1.3; font-weight: 800; text-wrap: balance; }
+  h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  h2 em { font-style: normal; color: var(--accent-ink); }
+  .sub { margin: 2px 0 0; color: var(--sub); font-size: 14px; }
+  .meta { margin: 4px 0 0; color: var(--sub); font-size: 13px; }
+
+  /* 해먹기 / 배달: 테두리 없이 채움으로 구분하고, 고른 쪽은 복숭아색 + 아이콘 색으로 표시한다 */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .mode { min-width: 0; padding: 10px 14px; text-align: left; border: 2px solid transparent; border-radius: 18px; background: var(--soft); }
+  .mode svg { display: block; color: var(--sub); }
+  .mode strong { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; }
+  .mode span { font-size: 12px; color: var(--sub); }
+  .mode[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .mode[aria-pressed="true"] svg { color: var(--accent-ink); }
+
+  .sec { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; }
+  .toggle { min-height: 36px; padding: 4px 14px; border: 2px solid transparent; border-radius: 999px; background: var(--soft); color: var(--sub); font-size: 14px; font-weight: 600; }
+  .toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; }
+
+  #picks { display: flex; flex-direction: column; gap: 10px; }
+  /* 추천 카드: 왼쪽은 사진이 들어갈 자리(지금은 임시 그림), 가운데는 이름과 설명, 오른쪽은 고르기 */
+  .card { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    padding: 12px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+  .thumb { width: 56px; height: 56px; border-radius: 16px; background: var(--soft); display: grid; place-items: center; font-size: 28px; line-height: 1; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .why { font-size: 12px; font-weight: 600; color: var(--sub); }
+  .why b { font-weight: 800; color: var(--accent-ink); }
+  .why b.up { color: var(--fresh); }
+  .name { font-size: 18px; line-height: 1.3; font-weight: 800; }
+  .card .meta { margin-top: 1px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .side { display: flex; flex-direction: column; align-items: stretch; gap: 2px; text-align: center; }
+  .pill { min-height: 42px; padding: 6px 14px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 800; font-size: 14px; white-space: nowrap; }
+  .side a, .side .more { min-height: 30px; display: grid; place-items: center; color: var(--sub); font-size: 12px; font-weight: 600; }
+  .side .more { border: 0; background: none; text-decoration: underline; }
+  .side .more[aria-expanded="true"] { color: var(--accent-ink); }
+  /* "레시피 보기"를 누르면 카드 아래로 펼쳐지는 유행 레시피 목록. 유명인 이름은 여기에서만, 유튜브 검색 링크로 나온다. */
+  .recipes { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid var(--line); }
+  .recipes h3 { margin: 0 0 2px; font-size: 13px; font-weight: 800; }
+  .recipes a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; }
+  .recipes a:first-of-type { border-top: 0; }
+  .recipes a span:first-child { margin-right: auto; }
+  .recipes .tag { padding: 1px 9px; border-radius: 999px; background: var(--fresh-soft); color: var(--fresh); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .recipes .go { color: var(--sub); font-size: 12px; font-weight: 400; white-space: nowrap; }
+  .recipes a.all { color: var(--sub); }
+  .recipes p { margin: 6px 0 0; color: var(--sub); font-size: 12px; }
+  /* 고른 뒤: 카드를 크게, 다음에 할 일을 검은 버튼으로 */
+  .card.big { grid-template-columns: 64px minmax(0, 1fr); padding: 16px; }
+  .card.big .thumb { width: 64px; height: 64px; font-size: 32px; }
+  .card.big .name { font-size: 22px; }
+  .card.big .go { grid-column: 1 / -1; }
+
+  .row { display: flex; gap: 8px; }
+  .btn { flex: 1; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 999px; background: var(--soft); color: var(--text);
+    font-weight: 600; font-size: 15px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn.dark { background: var(--ink); color: var(--on-ink); font-weight: 800; }
+  .btn svg { width: 18px; height: 18px; }
+  /* 못 고르겠어 / 다른 메뉴: 이 앱의 핵심 동작이라 스크롤하지 않아도 늘 보이게 아래 탭 바로 위에 붙여 둔다 */
+  .actions { position: sticky; bottom: calc(59px + env(safe-area-inset-bottom, 0px)); padding: 6px 0; background: var(--bg); }
+  .actions .btn.dark { flex: 1.25; }
+  .linkbtn { min-height: 44px; border: 0; background: none; color: var(--sub); font-size: 12px; text-decoration: underline; }
+  #logdump { width: 100%; height: 120px; margin-top: 8px; font: 12px/1.4 monospace; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+
+  /* 트렌드 탭: 구역마다 흰 카드 하나, 그 안에 줄 목록 */
+  #view-trend section { margin-top: 14px; padding: 14px 16px 6px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+  ul { margin: 6px 0 0; padding: 0; list-style: none; }
+  li + li { border-top: 1px solid var(--line); }
+  .trow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 0; border: 0; background: none; text-align: left; }
+  .trow span:first-child { min-width: 0; font-weight: 600; }
+  .trow .side { display: inline; color: var(--sub); font-size: 13px; white-space: nowrap; }
+  .trow .up { padding: 2px 10px; border-radius: 999px; background: var(--fresh-soft); color: var(--fresh); font-size: 13px; font-weight: 800; white-space: nowrap; }
+  details.about summary { min-height: 40px; display: flex; align-items: center; color: var(--sub); font-size: 13px; text-decoration: underline; cursor: pointer; }
+  details.about .meta { margin-top: 0; }
+
+  .tabs { position: fixed; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .tabs div { display: flex; max-width: 448px; margin: 0 auto; }
+  .tabs button { flex: 1; min-height: 58px; border: 0; background: transparent; color: var(--sub); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .tabs button[aria-current="page"] { color: var(--accent-ink); font-weight: 800; }
+  footer { margin-top: 24px; color: var(--sub); font-size: 12px; text-align: center; }
+  .sitelinks { margin: 8px 0 0; } .sitelinks a { color: var(--sub); }
+</style>
+</head>
+<body>
+
+<div class="app" lang="ko">
+  <header class="top">
+    <span class="brand">뭐먹픽</span>
+    <div class="mealsw" role="group" aria-label="끼니 고르기">
+      <button type="button" data-meal="lunch">점심</button>
+      <button type="button" data-meal="dinner">저녁</button>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-copy">
-        <h1>오늘<br>뭐 먹지?</h1>
-        <p>요즘 뜨는 메뉴에서 세 가지를 골라 드려요. 마음에 드는 걸 누르면 고민 끝.</p>
-        <a class="store" href="#" aria-disabled="true">
-          <span>구글 플레이에서 받기<small><span class="todo">출시 예정, 링크 빈칸</span></small></span>
-        </a>
-      </div>
-
-      <!-- 앱의 홈 화면을 그대로 줄여 놓은 것. 앱 화면(추천 3개)이 바뀌면 여기도 같이 고친다. -->
-      <div>
-        <div class="phone" aria-label="뭐먹픽 앱 홈 화면 미리보기">
-          <div class="app">
-            <div class="app-top">
-              <span class="app-brand">뭐먹픽</span>
-              <span class="app-sw" aria-hidden="true"><span class="on">점심</span><span>저녁</span></span>
-            </div>
-            <p class="app-ask">오늘 점심, 뭐가 당겨?</p>
-            <p class="app-sub">지금 뜨는 메뉴에서 골라봤어.</p>
-            <div class="app-modes" role="group" aria-label="어떻게 먹을지">
-              <button type="button" class="app-mode" data-mode="home" aria-pressed="false"><strong>해먹기</strong><span>직접 만들어 먹기</span></button>
-              <button type="button" class="app-mode" data-mode="delivery" aria-pressed="true"><strong>배달</strong><span>편하게 주문하기</span></button>
-            </div>
-            <div class="app-sec">
-              <h3>오늘의 추천 <em>3</em></h3>
-              <span class="app-toggle" aria-hidden="true">거하게</span>
-            </div>
-            <div class="app-picks" id="picks" aria-live="polite"></div>
-            <div class="app-actions">
-              <button type="button" class="app-btn" id="random">못 고르겠어, 골라줘</button>
-              <button type="button" class="app-btn dark" id="again">다른 메뉴 추천받기</button>
-            </div>
-            <div class="app-tabs" aria-hidden="true"><span class="on">홈</span><span>트렌드</span></div>
-          </div>
-        </div>
-        <p class="phone-note">예시 화면이에요. 눌러 볼 수 있어요. 실제 추천은 날마다 달라져요.</p>
-      </div>
+  <main id="view-home">
+    <h1 id="ask"></h1>
+    <p class="sub">지금 뜨는 메뉴에서 골라봤어.</p>
+    <div class="modes" role="group" aria-label="어떻게 먹을지">
+      <button type="button" class="mode" data-mode="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M3 11h18M9 7c0-1.2 1-1.3 1-2.5M14 7c0-1.2 1-1.3 1-2.5"/></svg>
+        <strong>해먹기</strong><span>직접 만들어 먹기</span>
+      </button>
+      <button type="button" class="mode" data-mode="delivery">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3.5-8H14l4 8M9.5 9L8.5 6H6M14 9h3"/></svg>
+        <strong>배달</strong><span>편하게 주문하기</span>
+      </button>
     </div>
-  </section>
-
-  <section class="section rice">
-    <div class="wrap">
-      <h2>쓰는 법은 세 단계</h2>
-      <ol class="flow">
-        <li>
-          <div class="bit" aria-hidden="true">
-            <span class="chip on">점심</span><span class="chip">저녁</span>
-            <span class="chip">해먹기</span><span class="chip on">배달</span><span class="chip">거하게</span>
-          </div>
-          <h3>상황 고르기</h3>
-          <p>점심인지 저녁인지, 해 먹을지 시켜 먹을지 골라요. 푸짐하게 먹고 싶은 날엔 "거하게"를 켜요.</p>
-        </li>
-        <li>
-          <div class="bit" aria-hidden="true">
-            <span class="row">마라로제 떡볶이 <small>이걸로!</small></span>
-            <span class="row">가츠동 <small>이걸로!</small></span>
-            <span class="row">햄버거 <small>이걸로!</small></span>
-          </div>
-          <h3>추천 세 가지 보기</h3>
-          <p>요즘 뜨는 메뉴에서 서로 다른 종류로 세 가지가 나와요.</p>
-        </li>
-        <li>
-          <div class="bit" aria-hidden="true">
-            <span class="chip">못 고르겠어, 골라줘</span>
-            <span class="chip dark">다른 메뉴 추천받기</span>
-          </div>
-          <h3>"이걸로!" 누르기</h3>
-          <p>못 고르겠으면 대신 골라 달라고 하고, 다 별로면 다른 세 가지를 받아요.</p>
-        </li>
-      </ol>
+    <div class="sec">
+      <h2>오늘의 추천 <em>3</em></h2>
+      <button type="button" class="toggle" id="hearty" aria-label="오늘은 거하게 먹기">거하게</button>
     </div>
-  </section>
+    <section id="picks" aria-live="polite" aria-label="추천 메뉴"></section>
+  </main>
 
-  <section class="section">
-    <div class="wrap">
-      <h2>고르는 건 뭐먹픽이,<br>먹는 건 당신이</h2>
-      <ul class="points">
-        <li>
-          <h3>요즘 뜨는 메뉴에서 골라요</h3>
-          <p>검색 관심도 같은 공개 자료를 날마다 모아서, 이번 주에 뜨는 메뉴를 추천에 섞어요.</p>
-        </li>
-        <li>
-          <h3>같은 메뉴만 나오지 않아요</h3>
-          <p>며칠 안에 본 메뉴는 덜 나와요. 세 가지도 서로 겹치지 않게 골라요.</p>
-        </li>
-        <li>
-          <h3>고른 다음까지 이어져요</h3>
-          <p>해 먹을 땐 레시피 영상 찾기로, 시켜 먹을 땐 근처 가게 찾기로 바로 넘어가요. 누르면 동영상·지도 서비스가 따로 열려요.</p>
-        </li>
-        <li>
-          <h3>트렌드만 따로 볼 수 있어요</h3>
-          <p>트렌드 탭에서 검색이 늘어난 메뉴, 많이 찾는 레시피와 배달 메뉴를 한눈에 봐요.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
+  <main id="view-trend" hidden>
+    <h1>요즘 뜨는 메뉴</h1>
+    <p class="sub">누르면 추천 맨 앞에 넣어 줄게.</p>
+    <details class="about"><summary>자료 기준 보기</summary><p class="meta" id="trend-note"></p></details>
+    <section><h2>검색이 <em>늘어난</em> 메뉴</h2><ul id="t-rise"></ul></section>
+    <section>
+      <h2>요즘 <em>신메뉴</em>로 찾는 음식</h2>
+      <p class="meta">출시일은 확인 전이야.</p>
+      <ul id="t-new"></ul>
+    </section>
+    <section><h2>많이 찾는 <em>레시피</em></h2><ul id="t-recipe"></ul></section>
+    <section><h2>많이 찾는 <em>배달</em> 메뉴</h2><ul id="t-brand"></ul></section>
+  </main>
 
-  <section class="section rice">
-    <div class="wrap">
-      <h2>가입 없이 바로 써요</h2>
-      <div class="safe">
-        <div><strong>로그인이 없어요</strong><p>회원가입도, 이메일 입력도 없어요. 설치하고 바로 쓰면 돼요.</p></div>
-        <div><strong>기록은 내 폰에만</strong><p>본 메뉴와 고른 메뉴의 기록은 내 휴대폰 안에만 저장돼요. 앱을 지우면 함께 지워져요.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="final">
-    <div class="wrap">
-      <h2>오늘 메뉴, 지금 골라 볼까요?</h2>
-      <a class="store" href="#" aria-disabled="true">
-        <span>구글 플레이에서 받기<small><span class="todo">출시 예정, 링크 빈칸</span></small></span>
-      </a>
-    </div>
-  </section>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <span class="logo">뭐먹픽</span>
-      <p>운영 <span class="todo">[상호]</span>, 대표 <span class="todo">[대표자 이름]</span></p>
-      <p>사업자등록번호 <span class="todo">[000-00-00000]</span></p>
-      <p>문의 <span class="todo">[문의 이메일]</span></p>
-      <p><a href="privacy.html">개인정보처리방침</a> &nbsp; <a href="contact.html">연락처</a></p>
-      <p>© 2026 <span class="todo">[상호]</span></p>
-    </div>
+  <footer>
+    <span id="foot"></span>
+    <p class="sitelinks"><a href="privacy.html">개인정보처리방침</a> · <a href="contact.html">연락처</a></p>
+    <button type="button" class="linkbtn" id="copylog" hidden>기록 복사</button>
+    <textarea id="logdump" hidden readonly aria-label="사용 기록"></textarea>
   </footer>
+</div>
 
-  <script>
-    // 휴대폰 속 예시 화면. 실제 앱처럼 세 가지를 한 번에 보여 주고, 해먹기/배달·다른 메뉴·골라줘·이걸로!만 흉내 낸다.
-    // 예시에는 일반 메뉴 이름만 쓴다(가게·사람 이름은 넣지 않는다).
-    (function () {
-      // [그림, 이유(없으면 ''), 식사 종류, 이름, 설명]
-      var SETS = {
-        delivery: [
-          [["🍢", "검색 1.3배", "든든하게", "마라로제 떡볶이", "얼얼한 마라에 로제를 더한 떡볶이."],
-           ["🍱", "", "든든하게", "가츠동", "돈까스에 계란을 얹은 덮밥."],
-           ["🍔", "", "든든하게", "햄버거", "패티와 채소를 빵 사이에."]],
-          [["🍜", "", "가볍게", "쌀국수", "뜨끈한 국물에 쌀면."],
-           ["🥩", "", "든든하게", "제육볶음", "매콤달콤하게 볶아 밥에 얹어 먹는 제육."],
-           ["🍚", "", "든든하게", "김치볶음밥", "김치를 볶아 밥과 함께."]]
-        ],
-        home: [
-          [["🍲", "", "든든하게", "김치찌개", "푹 익은 김치에 돼지고기."],
-           ["🍝", "", "가볍게", "알리오올리오", "마늘과 올리브유로 만드는 파스타."],
-           ["🍳", "", "가볍게", "계란볶음밥", "밥과 계란만 있으면 되는 볶음밥."]],
-          [["🍲", "", "가볍게", "소고기뭇국", "무와 소고기로 끓인 맑은 국."],
-           ["🍜", "", "가볍게", "비빔국수", "새콤달콤한 양념에 비빈 국수."],
-           ["🥩", "", "든든하게", "제육볶음", "매콤달콤하게 볶아 밥에 얹어 먹는 제육."]]
-        ]
-      };
-      var mode = "delivery", turn = 0;
-      var picks = document.getElementById("picks");
-      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-      function show() {
-        var set = SETS[mode][turn % 2];
-        picks.replaceChildren.apply(picks, set.map(function (m) {
-          var card = el("div", "app-card"), body = el("div"), why = el("div", "app-why"), side = el("div", "app-side");
-          if (m[1]) { why.append(el("b", "up", m[1]), " · "); }
-          why.append(m[2]);
-          body.append(why, el("div", "app-name", m[3]), el("div", "app-desc", m[4]));
-          var pill = el("button", "app-pill", "이걸로!");
-          pill.type = "button";
-          pill.setAttribute("aria-label", "오늘은 " + m[3] + "(으)로 정하기");
-          pill.onclick = function () { decide(m[3], "좋아, 오늘 점심은 이거!"); };
-          side.append(pill, el("span", "app-link", mode === "home" ? "레시피 보기" : "근처 찾기"));
-          card.append(el("div", "app-thumb", m[0]), body, side);
-          return card;
-        }));
-      }
-      function decide(name, say) {
-        var p = el("p", "app-picked", name);
-        p.append(el("small", "", say));
-        picks.replaceChildren(p);
-      }
-      document.querySelectorAll(".app-mode").forEach(function (b) {
-        b.onclick = function () {
-          mode = b.dataset.mode;
-          document.querySelectorAll(".app-mode").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-          show();
-        };
-      });
-      document.getElementById("again").onclick = function () { turn += 1; show(); };
-      document.getElementById("random").onclick = function () {
-        var set = SETS[mode][turn % 2];
-        decide(set[Math.floor(Math.random() * 3)][3], "못 고르겠다길래 내가 골랐어.");
-      };
-      show();
-    })();
-  </script>
+<nav class="tabs" aria-label="화면 이동">
+  <div>
+    <button type="button" data-view="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>홈
+    </button>
+    <button type="button" data-view="trend">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 0 2 .8 3 2 3 0-3-1-5 1-9z"/></svg>트렌드
+    </button>
+  </div>
+</nav>
+
+<script src="data/menus.js"></script>
+<script src="data/trends.js"></script>
+<script src="data/curation.js"></script>
+<script src="data/seeds.js"></script>
+<script src="data/photos.js"></script>
+<script src="recommend.js"></script>
+<script>
+const T = typeof TRENDS === 'undefined' ? { items: [] } : TRENDS; // trends.js 가 아직 없어도 돌아간다
+const C = typeof CURATION === 'undefined' ? { ok: [], rename: {}, notes: {}, no: [] } : CURATION;
+const SHOPS = typeof BRANDS === 'undefined' ? [] : BRANDS;
+const POOL = buildPool(MENUS, T, C, SHOPS);
+
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } }
+function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+
+// 기록 한 줄 = 화면에 띄운 메뉴 하나.
+//   d 날짜 / meal 끼니 / mode 해먹기·배달 / name 보여 준 이름 / id 바뀌지 않는 이름
+//   s 추천 세션(고르기 시작해서 정하거나 그만둘 때까지) / r 그 3개를 띄운 시각 / t 답한 시각 / c 링크를 눌렀으면 1
+//   v: '' 안 고름 / 'yes' 골랐음 / 'rand' 대신 뽑아줌 / 'no' 다른 메뉴 추천받기로 넘김 / 'x' 조건을 바꿔서 닫힘(싫다고 한 것은 아님)
+// 세션 하나에서 r 이 여러 개면 그만큼 다시 추천받은 것이고, t - (세션의 첫 r) 이 결정까지 걸린 시간이다.
+// 화면에는 보여 주지 않는다. 취향을 추천에 반영하고 선택률·결정 시간·재추천 횟수·링크 클릭률을 재려고 쌓는다.
+// shortcut: 기록은 이 브라우저에만 남는다. 기기를 바꾸거나 여럿이 같이 쓰려면 서버 저장으로 옮긴다.
+const $ = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD
+const log = load('mwomeokji-log', []);
+// 2026-11-25 낮에 잠깐 올렸던 "한 장 뽑기" 화면이 같은 기록에 카드를 한 장씩 남겼다. 답 없이 남은 그 한 장을 닫지 않으면
+// 이 화면이 그것을 "방금 띄운 추천"으로 읽어 3개가 아니라 1개만 보여 준다. 지우지 않고 'x'(답 없이 닫힘)로 남긴다.
+for (const e of log) if (e.v === '' && log.filter(x => x.r === e.r && x.meal === e.meal).length === 1) e.v = 'x';
+const prefs = load('mwomeokji', {});
+// 해먹기/배달은 계속 기억하고, 거하게는 그날 기분이라 오늘 것만 기억한다.
+// 거하게를 기억하지 않으면, 새로 고쳤을 때 표시는 꺼져 있는데 화면에는 거한 메뉴가 남는다.
+const hearty = prefs.hearty?.d === today() ? prefs.hearty : {};
+const S = {
+  lunch: { mode: prefs.lunch || 'delivery', hearty: !!hearty.lunch, s: 0 },
+  dinner: { mode: prefs.dinner || 'delivery', hearty: !!hearty.dinner, s: 0 },
+};
+let meal = new Date().getHours() < 15 ? 'lunch' : 'dinner'; // 처음에는 시각에 맞는 끼니
+
+const MEAL = { lunch: '점심', dinner: '저녁' };
+const TAG = { sns: 'SNS에서 유행', tv: '방송에서 화제', global: '해외에서 유행' }; // 늘 먹는 메뉴(steady)에는 이유를 달지 않는다
+const WEIGHT = ['가볍게', '든든하게', '푸짐하게'];
+
+// 메뉴 이름·설명·검색어는 웹에서 모은 글이라 textContent로만 넣는다
+function el(tag, props, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+// 버튼 안에 넣는 작은 그림 (새로 고침 화살표)
+function refreshIcon() {
+  const t = document.createElement('template');
+  t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg>';
+  return t.content.firstChild;
+}
+
+// shortcut: 음식 사진을 쓸 수 있을 때까지 사진 자리에 넣는 임시 그림. 사진이 생기면 이 함수만 바꾸면 된다.
+// 브랜드 메뉴는 이름만으로는 무슨 음식인지 알 수 없어서 그 브랜드가 파는 음식(seeds.js 의 like)으로 고른다.
+const PICTURES = [
+  [/피자/, '🍕'], [/버거|빅아치/, '🍔'], [/샌드위치|토스트|크로크무슈/, '🥪'], [/에그인헬/, '🍳'], [/돈까스/, '🍱'],
+  [/오징어|쭈꾸미|낙곱새|아구|해물/, '🦑'], [/고등어/, '🐟'], [/육개장|마파두부/, '🍲'], [/샐러드|포케|월남쌈/, '🥗'], [/초밥|회덮밥|연어/, '🍣'],
+  [/타코|부리또/, '🌮'], [/만두|만둣국/, '🥟'], [/카레|커리/, '🍛'], [/파스타|알리오|라자냐|리조또|감바스/, '🍝'],
+  [/스테이크|함박|삼겹살|수육|족발|보쌈|막창|곱창|갈비|불고기|제육/, '🥩'], [/치킨|닭|찜닭|깐풍기/, '🍗'], [/떡볶이|라볶이/, '🍢'],
+  [/라면|라멘|국수|우동|짬뽕|짜장면|쌀국수|팟타이|분짜|냉면|수제비|마라/, '🍜'], [/김밥|주먹밥|유부초밥/, '🍙'],
+  [/찌개|탕|국|전골|나베|샤브|찜|해장/, '🍲'], [/계란|오므/, '🍳'], [/밥|동$|죽|도시락/, '🍚'],
+];
+function picture(m) {
+  const key = m.kind === 'brand' ? `${m.name} ${SHOPS.find(b => b.name === m.base)?.like || ''}` : m.name;
+  return (PICTURES.find(([re]) => re.test(key)) || [0, '🍽️'])[1];
+}
+// 사진 자리. data/photos.js 에 그 메뉴의 그림이 있으면 그것을, 없으면 임시 그림 문자를 넣는다.
+// 그림은 AI로 만든 일반 음식 그림이다. 세부 종류(삼겹살 수육)는 원래 메뉴(삼겹살)의 그림을 쓰고,
+// 브랜드 메뉴에는 쓰지 않는다(실제 제품과 다르게 보이면 선택을 그르친다).
+const PHOTO = typeof PHOTOS === 'undefined' ? {} : PHOTOS;
+function thumb(m) {
+  const src = m.kind !== 'brand' && (PHOTO[m.name] || (m.kind === 'variant' && PHOTO[m.base]));
+  const box = el('div', { className: 'thumb', ariaHidden: 'true' });
+  if (src) box.append(el('img', { src, alt: '', loading: 'lazy' })); else box.textContent = picture(m);
+  return box;
+}
+
+const shown = meal => log.filter(e => e.d === today() && e.meal === meal);
+// 그 끼니에 가장 최근에 띄운 3개
+function latest(meal) {
+  const es = shown(meal), r = Math.max(0, ...es.map(e => e.r || 0));
+  return es.filter(e => (e.r || 0) === r);
+}
+const isOpen = trio => trio.length > 0 && trio.every(e => e.v === '');
+// 지금 세션에서 "다른 메뉴 추천받기"를 누른 횟수. 아까 다른 세션에서 넘긴 것은 세지 않는다.
+const passed = () => log.filter(e => e.s === S[meal].s && e.v === 'no');
+const rerolls = () => new Set(passed().map(e => e.r)).size;
+
+// 새로 3개를 뽑아 기록에 넣는다.
+//   fresh: 새 세션으로 시작한다(처음 열었을 때, 메뉴를 정한 뒤 다시 추천받을 때)
+//   pin: 트렌드 탭에서 사용자가 직접 고른 메뉴. 맨 앞에 넣고 나머지 둘은 그것과 다른 것으로 채운다.
+function deal(fresh, pin) {
+  if (fresh || !S[meal].s) S[meal].s = Date.now();
+  // 오늘 이미 정한 메뉴는 다른 끼니에도 안 나온다.
+  // 지난 사흘 안에 정한 메뉴는 0.25배, 보기만 한 메뉴는 0.3배 확률로만 나온다 (뜨거운 메뉴 몇 개가 매일 나오는 것을 막는다).
+  // 보기만 한 메뉴가 0.5배일 때는 해먹기에서 한강라면이 30일 첫 화면의 10분의 1 가까이(180칸 중 17칸) 나와서 0.3으로 낮췄다(14칸).
+  const picked = e => e.v === 'yes' || e.v === 'rand';
+  const since = new Date(Date.now() - 3 * 864e5).toLocaleDateString('sv');
+  const damp = {};
+  for (const e of log) if (e.d >= since && e.d < today()) for (const n of kin(e.name)) damp[n] = Math.min(damp[n] ?? 1, picked(e) ? 0.25 : 0.3);
+  const eaten = log.filter(e => e.d === today() && picked(e)).flatMap(e => kin(e.name));
+  const seen = [...new Set(shown(meal).flatMap(e => kin(e.name)))]; // 오늘 이 끼니에 보여 준 것, 오래된 순
+  // 세 번 넘게 넘겼으면, 넘긴 메뉴의 절반 이상에 있던 특징(예: 매운맛, 닭고기)을 피해서 아주 다른 것을 고른다
+  const count = {};
+  if (rerolls() >= 3) for (const e of passed()) for (const f of POOL.find(m => m.name === e.name)?.feat || []) count[f] = (count[f] || 0) + 1;
+  const avoid = Object.keys(count).filter(f => count[f] >= passed().length / 2 && !f.startsWith('유형:'));
+  // 거하게를 켜면 제비를 새로 뽑는다. 같은 제비를 쓰면 아까 1등이던 가벼운 메뉴가 그대로 남는다.
+  const draw3 = () => pickThree(
+    recommend(POOL, { meal, mode: S[meal].mode, hearty: S[meal].hearty, exclude: [...seen, ...eaten], damp }, today() + meal + S[meal].hearty),
+    S[meal].mode, pin ? pin.feat : avoid, pin);
+  let list = draw3();
+  // 계속 넘겨서 새 메뉴가 모자라면, 가장 오래전에 보여 준 것부터 다시 후보에 넣는다. 오늘 정한 메뉴는 끝까지 안 나온다.
+  while (list.length < 3 && seen.length) { seen.splice(0, 3); list = draw3(); }
+  const r = Date.now();
+  log.push(...list.map(m => ({ d: today(), meal, mode: S[meal].mode, name: m.name, id: m.id, s: S[meal].s, r, v: '' })));
+  save('mwomeokji-log', log);
+}
+
+// 아직 안 고른 3개를 닫는다 (조건을 바꿨거나 트렌드에서 메뉴를 골라 왔을 때).
+// 지우지 않고 'x'로 남긴다. 지우면 "그 메뉴를 몇 번 보여 줬는지"가 기록에서 빠져 선택률 계산이 틀어진다.
+function dropOpen() {
+  const open = latest(meal);
+  if (isOpen(open)) for (const e of open) Object.assign(e, { v: 'x', t: Date.now() });
+}
+function redeal() { dropOpen(); deal(); draw(); }
+
+function act(entries, v) {
+  for (const e of entries) Object.assign(e, { v, t: Date.now() });
+  if (v === 'no') deal(); else save('mwomeokji-log', log);
+  draw();
+}
+
+// 트렌드 탭에서 메뉴를 누르면 지금 끼니의 추천 맨 앞에 넣는다. 해먹기/배달은 그 메뉴에 맞춘다.
+function pinFromTrend(m) {
+  if (!m[S[meal].mode]) S[meal].mode = m.home ? 'home' : 'delivery';
+  dropOpen();
+  deal(latest(meal).some(e => e.v === 'yes' || e.v === 'rand'), m); // 이미 정한 뒤라면 새 세션
+  show('home');
+  draw();
+}
+
+// 카드 제목. 가게 메뉴·유명인 레시피는 가게·사람 이름을 뗀 음식 이름이다(recommend.js 의 label). 2026-11-26 법률 조사 뒤 대표가 정한 표기.
+const title = m => m.label || m.name;
+// 그 음식의 유행 레시피(유명인 이름이 붙은 검색어), 검색 관심도가 큰 순. 카드에는 적지 않고 "레시피 보기"를 눌렀을 때만 보여 준다.
+const trending = m => POOL.filter(x => x.kind === 'recipe' && x.label === title(m)).sort((a, b) => b.vol - a.vol);
+// 카드에 같은 제목으로 보이는 후보들(성시경 라면·윤남노 라면·일반 메뉴 라면)은 한 메뉴로 친다: 하나를 봤으면 나머지도 같이 덜 나오고 같이 빠진다.
+function kin(name) {
+  const m = POOL.find(x => x.name === name);
+  if (!m || (m.kind !== 'recipe' && m.kind !== 'dish')) return [name];
+  return POOL.filter(x => (x.kind === 'recipe' || x.kind === 'dish') && title(x) === title(m)).map(x => x.name);
+}
+const isUp = m => m.vol >= 2 && m.rise >= 1.2 && m.age < 3;
+const upText = m => m.rise >= 5 ? '새로 뜨는 메뉴' : `검색 ${m.rise.toFixed(1)}배`;
+
+// 이름 위에 한 줄: 왜 추천했는지 하나(검색이 늘었음 > 어디서 온 메뉴인지 순으로 하나만) · 어떤 식사인지 하나
+function why(m) {
+  // 상승 표시는 검색량이 어느 정도 되고(작으면 잡음) 잰 지 사흘이 안 된 값일 때만. 지난주에 거의 없던 것은 "새로 뜨는 메뉴"
+  const up = isUp(m);
+  const lead = up ? upText(m)
+    : m.kind === 'recipe' ? '요즘 많이 찾는 레시피' : m.kind === 'variant' ? `요즘 많이 찾는 ${m.base}` : m.kind === 'brand' ? '' : TAG[m.tag];
+  // 가게 메뉴는 제목에 가게 이름이 없어서 어디서 파는지를 늘 적는다. 사실만 적고, "인기 메뉴"처럼 그 가게가 꼽은 것으로 읽히는 말은 쓰지 않는다.
+  // isNew 는 "브랜드 이름 + 신메뉴"로 검색된다는 뜻일 뿐 출시일을 확인한 것이 아니라서 "신상"이라고 쓰지 않는다
+  const rest = [m.kind === 'brand' && `파는 곳 ${m.base}${m.isNew ? ' · 신메뉴로 검색' : ''}`, m.weight && WEIGHT[m.weight - 1]].filter(Boolean).join(' · ');
+  return el('div', { className: 'why' }, ...(lead ? [el('b', { className: up ? 'up' : '', textContent: lead })] : []), lead && rest ? ' · ' : '', rest);
+}
+
+function card(e, picked) {
+  const m = POOL.find(x => x.name === e.name) || { name: e.name, kind: 'dish', note: '' };
+  // 설명은 어떤 음식인지만 말한다(왜 추천했는지는 윗줄이 말한다). 없으면 비워 둔다.
+  const kinds = (m.variants || []).map(x => x.name).join(', ');
+  const text = [m.note, kinds && `요즘은 ${kinds}도 많이 찾아.`].filter(Boolean).join(' ');
+  const out = (href, props, ...kids) => Object.assign(el('a', props, ...kids), { href, target: '_blank', rel: 'noopener', onclick: () => { e.c = 1; save('mwomeokji-log', log); } });
+  const tube = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' 레시피');
+  // 해먹기에서 그 음식에 유행 레시피가 있으면, 바로 유튜브로 보내지 않고 목록을 펼친다. 유명인 이름은 이 목록의 검색 링크로만 나온다.
+  const hot = e.mode === 'home' ? trending(m) : [];
+  const recipes = hot.length ? el('div', { className: 'recipes', hidden: !picked },
+    el('h3', { textContent: `유행하는 ${title(m)} 레시피` }),
+    ...hot.map(x => out(tube(x.name), {}, el('span', { textContent: x.name }),
+      ...(isUp(x) ? [el('span', { className: 'tag', textContent: upText(x) })] : []), el('span', { className: 'go', textContent: '유튜브에서 찾기' }))),
+    out(tube(title(m)), { className: 'all' }, el('span', { textContent: `그냥 ${title(m)} 레시피` }), el('span', { className: 'go', textContent: '유튜브에서 찾기' })),
+    el('p', { textContent: '누르면 유튜브 검색이 따로 열려요.' })) : null;
+  // 고르기 전에는 작은 글씨로, 고른 뒤에는 다음에 할 일이라 검은 버튼으로 보여 준다(유행 레시피가 있으면 목록을 펼쳐 둔다)
+  const link = recipes
+    ? el('button', { type: 'button', className: 'more', textContent: '레시피 보기', ariaExpanded: 'false',
+        onclick: ev => { recipes.hidden = !recipes.hidden; ev.currentTarget.ariaExpanded = String(!recipes.hidden); } })
+    : e.mode === 'home'
+      ? out(tube(m.name), { textContent: picked ? '레시피 영상 보기' : '레시피 보기' })
+      : out('https://map.naver.com/p/search/' + encodeURIComponent(m.kind === 'brand' ? m.base : m.name), { textContent: picked ? '근처에 파는 곳 찾기' : '근처 찾기' });
+  if (picked && !recipes) link.className = 'btn dark go';
+  return el('div', { className: picked ? 'card big' : 'card' },
+    thumb(m),
+    el('div', {}, why(m), el('div', { className: 'name', textContent: title(m) }), ...(text ? [el('p', { className: 'meta', textContent: text })] : [])),
+    ...(picked ? (recipes ? [] : [link]) : [el('div', { className: 'side' },
+      el('button', { type: 'button', className: 'pill', textContent: '이걸로!', ariaLabel: `오늘은 ${title(m)}(으)로 정하기`, onclick: () => act([e], 'yes') }),
+      link)]),
+    ...(recipes ? [recipes] : []));
+}
+
+const bootAt = Date.now();
+function draw() {
+  save('mwomeokji', { lunch: S.lunch.mode, dinner: S.dinner.mode, hearty: { d: today(), lunch: S.lunch.hearty, dinner: S.dinner.hearty } });
+  $('ask').textContent = `오늘 ${MEAL[meal]}, 뭐가 당겨?`;
+  for (const b of document.querySelectorAll('[data-meal]')) b.setAttribute('aria-pressed', b.dataset.meal === meal);
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === S[meal].mode);
+  $('hearty').setAttribute('aria-pressed', S[meal].hearty);
+
+  let trio = latest(meal);
+  // 처음이면 새로 뽑는다. 아까 띄워 놓고 30분 넘게 답하지 않은 3개도 버려진 것으로 보고 새 세션으로 시작한다
+  // (이어서 쓰면 결정까지 걸린 시간이 몇 시간으로 찍힌다).
+  // 마지막 묶음이 답 없이 닫힌 채 끝나 있으면(위에서 닫은 "한 장 뽑기" 카드) 그것도 새로 뽑는다. 안 그러면 "보여 줄 메뉴가 없어"가 뜬다.
+  if (!trio.length || trio.every(e => e.v === 'x') || (isOpen(trio) && !S[meal].s && bootAt - trio[0].r > 30 * 60e3)) deal(true);
+  else if (isOpen(trio) && !S[meal].s) S[meal].s = trio[0].s || trio[0].r; // 방금 전 것은 같은 세션으로 잇는다
+  trio = latest(meal);
+  const picked = trio.find(e => e.v === 'yes' || e.v === 'rand');
+  const button = (cls, onclick, ...kids) => el('button', { type: 'button', className: 'btn ' + cls, onclick }, ...kids);
+
+  $('picks').replaceChildren(...(picked
+    ? [el('p', { className: 'sub', textContent: picked.v === 'rand' ? `못 고르겠다길래 내가 골랐어. 오늘 ${MEAL[meal]}은 이거!` : `좋아, 오늘 ${MEAL[meal]}은 이거!` }),
+       card(picked, true),
+       el('div', { className: 'row' }, button('', () => { deal(true); draw(); }, '다시 추천받기'))]
+    : isOpen(trio)
+      ? [...(rerolls() >= 3 ? [el('p', { className: 'sub', textContent: '아직 마음에 드는 메뉴가 없어? 이번엔 아주 다른 메뉴로 골라봤어.' })] : []),
+         ...trio.map(e => card(e)),
+         el('div', { className: 'row actions' },
+           button('', () => act([trio[Math.floor(Math.random() * trio.length)]], 'rand'), '못 고르겠어, 골라줘'),
+           button('dark', () => act(trio, 'no'), '다른 메뉴 추천받기', refreshIcon()))]
+      : [el('p', { className: 'sub', textContent: '이 조건으로는 보여 줄 메뉴가 없어. 해먹기/배달이나 거하게를 바꿔 봐.' })]));
+}
+
+document.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => { meal = b.dataset.meal; draw(); });
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S[meal].mode = b.dataset.mode; redeal(); });
+$('hearty').onclick = () => { S[meal].hearty = !S[meal].hearty; redeal(); };
+
+// 트렌드 탭. "실시간 순위"가 아니라 지난주와 이번 주 검색 관심도를 비교한 것이라 그렇게 적는다.
+// 줄에도 카드와 같은 제목(음식 이름)을 쓴다. 가게 메뉴는 어디 것인지 모르면 안 되므로 가게 이름을 옆이나 괄호로 적는다.
+function list(id, items, side, cls = 'side', name = title) {
+  $(id).replaceChildren(...items.map(x => el('li', {},
+    el('button', { type: 'button', className: 'trow', onclick: () => pinFromTrend(x) },
+      el('span', { textContent: name(x) }), el('span', { className: cls, textContent: side(x) })))));
+  $(id).parentElement.hidden = !items.length;
+}
+const byVol = (a, b) => b.vol - a.vol;
+// 유명인 레시피는 같은 음식이 여러 줄(라면, 라면)로 보이지 않게 가장 앞의 하나만 남긴다
+const oneEach = xs => xs.filter((x, i) => x.kind !== 'recipe' || xs.findIndex(y => y.kind === 'recipe' && y.label === x.label) === i);
+list('t-rise', oneEach(POOL.filter(x => x.vol >= 5 && x.rise >= 1.2 && x.age < 3).sort((a, b) => b.rise - a.rise)).slice(0, 8), x => x.rise >= 5 ? '새로 뜸' : `지난주의 ${x.rise.toFixed(1)}배`, 'up',
+  x => x.kind === 'brand' ? `${title(x)} (${x.base})` : title(x));
+list('t-new', POOL.filter(x => x.isNew).sort(byVol), x => x.base);
+list('t-recipe', oneEach(POOL.filter(isRecipe).sort(byVol)).slice(0, 6), x => x.kind === 'recipe' ? `유행 레시피 ${trending(x).length}개` : x.base);
+list('t-brand', POOL.filter(x => x.kind === 'brand').sort(byVol).slice(0, 6), x => x.base);
+// 수집이 막혀서 지난 값을 그대로 쓴 항목이 있으면 숨기지 않고 적는다
+const measured = POOL.filter(x => x.vol > 0), old = measured.filter(x => x.age >= 1).length;
+$('trend-note').textContent = `네이버 검색 관심도(실제 횟수가 아니라 상대값)를 지난주와 비교한 자료야. ${T.updated || '아직 수집 전'} 수집.`
+  + (old ? ` ${measured.length}개 중 ${old}개는 그 전에 잰 값이야.` : '')
+  + ' "신메뉴로 찾는 음식"은 브랜드 이름과 "신메뉴"로 함께 검색되는 메뉴이고, 출시일을 확인한 것은 아니야.';
+$('foot').textContent = `추천 후보 ${POOL.length}개 · ${T.updated || '수집 전'} 수집` + (old ? ` (지난 값 ${old}개)` : '')
+  + (Object.keys(PHOTO).length ? ' · 음식 그림은 AI로 만든 예시' : ''); // 실제 사진이 아니라는 것을 밝힌다
+
+// 기록은 이 브라우저에만 있어서, 선택률·결정 시간을 계산하려면 꺼내 올 길이 필요하다. 복사해서 넘겨주면 분석할 수 있다.
+$('copylog').onclick = async () => {
+  const text = JSON.stringify(log);
+  try { await navigator.clipboard.writeText(text); $('copylog').textContent = '기록 복사됨'; }
+  catch { Object.assign($('logdump'), { hidden: false, value: text }).select(); } // 복사가 막힌 곳에서는 글상자로 보여 준다
+};
+
+// 아래 탭: 홈(추천) / 트렌드
+function show(view) {
+  for (const v of ['home', 'trend']) $('view-' + v).hidden = v !== view;
+  for (const b of document.querySelectorAll('[data-view]')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  document.querySelector('.mealsw').hidden = view !== 'home';
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
+
+show('home');
+draw();
+</script>
 </body>
 </html>
