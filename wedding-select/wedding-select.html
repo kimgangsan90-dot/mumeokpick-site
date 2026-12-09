@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웨딩스냅 셀렉</title>
+<style>
+:root{--bg:#101113;--panel:#17181b;--panel2:#1f2125;--line:#2c2e34;--text:#ecebe8;--muted:#9c9ca3;--acc:#d8b98a;--acc2:#ecd3ad;--drop:#e0675f;--star:#f3c34f;--pick:#ff7d93;--tag:#3d5f92}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;-webkit-font-smoothing:antialiased}
+#app{height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.4}
+kbd{display:inline-block;min-width:18px;padding:0 5px;border-bottom-width:2px;border-radius:4px;font:600 11px/16px system-ui,-apple-system,"Malgun Gothic",sans-serif;text-align:center;border:0;background:rgba(255,255,255,.07);color:#8f9096}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:9px 16px;border-radius:10px;border-color:transparent}
+.btn:hover:not(:disabled){border-color:transparent}
+.btn.primary{background:var(--acc);color:#1b1611;border-color:var(--acc);font-weight:600}
+.btn.primary:hover:not(:disabled){background:var(--acc2)}
+.btn.primary:disabled{color:var(--muted);opacity:1;background:rgba(255,255,255,.05);border-color:transparent}
+.btn.sm{padding:5px 12px;font-size:13px;border-radius:8px}
+.btn.xl{padding:14px 30px;font-size:16px;border-radius:12px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.warn{color:#e9b36b}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--acc);font-weight:600}
+h1{margin:6px 0 8px;font-size:24px;font-weight:600}
+h2{margin:4px 0 10px;font-size:19px;font-weight:600}
+/* 시작 화면 */
+.page{min-height:100%;display:grid;place-items:center;padding:40px 20px}
+.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
+.dpick{width:min(620px,100%)}
+.dpick h2{margin:8px 0 6px;font-size:22px}
+.dpick .dq{display:flex;gap:8px;margin:18px 0 8px}
+.dlist{max-height:52vh;overflow:auto;margin:0 -10px}
+.dlist label{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:8px;cursor:pointer}
+.dlist label:hover{background:rgba(255,255,255,.05)}
+.dlist input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.dlist .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlist .dn i{font-style:normal;color:var(--muted)}
+.dlist .dc{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.ok{color:#9fd3a8;margin:14px 0 0;font-size:13px}
+.welcome{text-align:center;max-width:760px}
+.welcome .couple{font-size:40px;font-weight:300;letter-spacing:.02em;margin:12px 0 6px}
+.lead{font-size:17px;color:#d4d3cf;margin:0}
+.cnt{width:74px;padding:4px 8px;margin:0 2px;font-family:inherit;font-weight:600;font-size:18px;text-align:center;color:var(--acc2);background:var(--panel2);border:1px solid var(--acc);border-radius:8px;-moz-appearance:textfield}
+.steps3 em{font-style:normal}
+.cnt::-webkit-inner-spin-button,.cnt::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.steps3{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:28px;margin:36px 0}
+.steps3 li{border-radius:14px;background:none;border:0;padding:0}
+.steps3 span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#1b1611;font-weight:700;font-size:12px;margin-right:8px}
+.steps3 p{margin:8px 0 0;color:var(--muted);font-size:13px}
+.loading{width:min(420px,90vw);text-align:center}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .15s}
+/* 메인 */
+#main{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+.top{display:flex;align-items:center;gap:16px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{display:flex;flex-direction:column;line-height:1.3;min-width:0;max-width:240px}
+.brand b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:11.5px;color:var(--muted)}
+.brand .folder{all:unset;cursor:pointer;display:flex;gap:4px;align-items:baseline;font-size:11.5px;color:var(--muted);white-space:nowrap;min-width:0}
+.brand .folder .fn{overflow:hidden;text-overflow:ellipsis;max-width:120px;font-size:inherit}
+.brand .folder u{text-decoration:none;color:var(--acc);margin-left:2px}
+.brand .folder:hover{color:var(--text)}
+.brand .folder:hover u{text-decoration:underline}
+.brand .folder:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+.steps{display:flex;border-radius:12px;margin:0 auto;background:none;padding:0;gap:2px}
+.steps button{border:0;background:none;padding:6px 14px;border-radius:9px;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.steps button i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid #55575d;font-size:11px;border-color:#4a4c52}
+.steps button small{font-size:11px;color:#7c7d83}
+.steps button.on{color:var(--text);background:rgba(255,255,255,.08)}
+.steps button.on i{background:var(--acc);border-color:var(--acc);color:#1b1611;font-weight:700}
+.tools{display:flex;gap:2px}
+.tools button{border-radius:8px;padding:6px 10px;display:flex;gap:6px;align-items:center;white-space:nowrap;border:0;background:none;color:#b9b9bf}
+.tools button:hover{border-color:#4b4d54;background:rgba(255,255,255,.08);color:var(--text)}
+.tools button.hot{border-color:var(--acc);color:var(--acc2);background:rgba(216,185,138,.12)}
+.subbar{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:50px;flex-wrap:wrap;border-bottom:0;padding-top:10px;padding-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--muted);border-color:transparent;background:none;padding:5px 12px}
+.chip b{font-weight:600;color:var(--text);margin-left:5px}
+.chip:hover{background:rgba(255,255,255,.06)}
+.chip.on{background:rgba(255,255,255,.12);color:var(--text);border-color:transparent}
+.chip.on b{color:var(--text)}
+.sub-right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.sub-right b{color:var(--text)}
+.sub-right .over{color:var(--drop)}
+.sub-right b.okc{color:#9fd3a8}
+.tagdist{font-size:12px;color:#9bb8e6}
+.content{min-height:0;position:relative}
+/* 크게 보기 */
+.viewer{display:grid;grid-template-rows:1fr 108px;height:100%;grid-template-columns:1fr 280px}
+.stage{position:relative;overflow:hidden;background:#09090a;cursor:zoom-in;touch-action:none;min-height:0}
+.stage.zoomed{cursor:grab}
+.stage.dragging{cursor:grabbing}
+.stage>img{position:absolute;left:0;top:0;user-select:none;-webkit-user-drag:none;max-width:none;will-change:transform}
+.st-info{position:absolute;left:12px;top:10px;font-size:12px;color:#d8d8d8;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:6px;pointer-events:none}
+.st-badge{position:absolute;right:12px;top:10px;display:flex;gap:6px;pointer-events:none}
+.bdg{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.6);white-space:nowrap}
+.bdg.keep{color:#14110c;background:var(--acc)}
+.bdg.drop{background:var(--drop);color:#fff}
+.bdg.pick{background:var(--pick);color:#fff}
+.bdg.star{color:var(--star)}
+.bdg.tag{color:#cfe0ff;background:rgba(61,95,146,.85)}
+.bdg.tray{color:#cfe0ff}
+.st-zoom{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:#b5b5b5;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:6px;pointer-events:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:68px;border:0;background:rgba(0,0,0,.4);color:#ddd;font-size:26px;border-radius:8px;opacity:0;transition:opacity .15s}
+.stage:hover .nav{opacity:1}
+.nav.l{left:10px}
+.nav.r{right:10px}
+.fsbtn{position:absolute;right:12px;bottom:10px;border:0;background:rgba(0,0,0,.5);color:#ddd;font-size:12px;padding:5px 10px;border-radius:6px;opacity:0;transition:opacity .15s}
+.stage:hover .fsbtn{opacity:1}
+.fsbtn:hover{background:rgba(0,0,0,.75);color:#fff}
+.st-info .dir{color:#9a9aa2}
+#main.full{grid-template-rows:1fr}
+#main.full .top,#main.full .subbar,#main.full .side,#main.full .strip{display:none}
+#main.full .viewer{grid-template-columns:1fr;grid-template-rows:1fr}
+#main.full .stage{background:#000}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px;background:var(--bg);cursor:default;line-height:1.7}
+.side{grid-row:1/span 2;grid-column:2;display:flex;flex-direction:column;overflow:auto;background:var(--bg);border-left:0;padding:16px 18px;gap:4px}
+.side .pos{font-size:12.5px;color:var(--muted)}
+.side h4{color:var(--muted);font-weight:600;margin:14px 0 4px;font-size:11.5px;letter-spacing:.04em}
+.act{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 10px;color:#cdcdd2}
+.act:hover:not(:disabled){border-color:#4b4d54;background:rgba(255,255,255,.06)}
+.act.big{font-size:15px;font-weight:600;background:rgba(255,255,255,.06);padding:14px;margin-bottom:4px}
+.act.keep:not(.on){color:var(--acc2)}
+.act.drop:not(.on){color:#f0948e}
+.act.keep.on{border-color:var(--acc);color:#14110c;background:var(--acc)}
+.act.drop.on{border-color:var(--drop);color:#fff;background:var(--drop)}
+.act.pick.on{border-color:var(--pick);color:#fff;background:var(--pick)}
+.act.on kbd{color:inherit;border-color:rgba(0,0,0,.3);background:transparent}
+.stars{display:flex;gap:0}
+.stars button{flex:1;border-radius:8px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;font-size:28px;padding:0;color:#3d3f45}
+.stars button.on{color:var(--star)}
+.stars button kbd{font-size:10px;min-width:0;padding:0 4px;line-height:14px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{border-radius:8px;font-size:12.5px;display:flex;gap:6px;align-items:center;border:0;background:rgba(255,255,255,.06);padding:6px 10px}
+.tag.on{border-color:#5b83c0;background:var(--tag)}
+.tag kbd{font-size:10px;line-height:14px;background:none;padding:0;min-width:0;color:#6f7076}
+.hint{font-size:11.5px;color:#8f9096;line-height:1.75;margin-top:auto;padding-top:8px}
+.strip{grid-column:1;grid-row:2;display:flex;align-items:center;padding:8px 12px;overflow-x:auto;background:var(--bg);border-top:0;gap:4px}
+.th{flex:0 0 auto;width:86px;height:86px;position:relative;overflow:hidden;border:2px solid transparent;padding:0;background:none;border-radius:4px;border-width:2px}
+.th img{width:100%;height:100%;object-fit:contain;display:block}
+.card .ph img{object-fit:contain;display:block;width:100%;height:auto;border-radius:6px}
+.r3{transform:rotate(180deg)}
+.r6{transform:rotate(90deg)}
+.r8{transform:rotate(-90deg)}
+.th.curg{background:none}
+.th.cur{border-color:#fff}
+.th.kept{box-shadow:inset 0 -4px 0 var(--acc)}
+.th.picked{box-shadow:inset 0 -4px 0 var(--pick)}
+.th.dropped img{opacity:.28}
+.th .mk{position:absolute;right:3px;top:2px;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+.mk.k{color:var(--acc)}
+.mk.d{color:var(--drop)}
+.mk.s{color:var(--star)}
+.mk.p{color:var(--pick)}
+.gsep{flex:0 0 2px;align-self:stretch;background:#45474d;margin:6px 4px;border-radius:1px}
+/* 모아 보기 */
+.gridwrap{height:100%;overflow:auto;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 12px}
+.gempty{grid-column:1/-1;text-align:center;color:var(--muted);padding:80px 20px;line-height:1.7}
+.gempty .btn{margin-top:16px}
+.card{cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 214px;background:none;border:0;border-radius:0;overflow:visible}
+.card.godd{background:none;border:0;border-radius:0;overflow:visible}
+.card .ph{aspect-ratio:1;position:relative;background:none;display:flex;align-items:center;justify-content:center;border-radius:0;overflow:visible}
+.card .ov{position:absolute;left:6px;bottom:6px;right:6px;display:flex;gap:4px;flex-wrap:wrap;pointer-events:none}
+.card .ov span{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.72);white-space:nowrap}
+.card .gl{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.72);white-space:nowrap;position:absolute;left:6px;top:6px;color:#ddd;pointer-events:none}
+.card .ov .st{color:var(--star);letter-spacing:0}
+.card .ov .tg{color:#cfe0ff;background:rgba(61,95,146,.9)}
+.card .cb{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);padding:7px 2px 0;min-height:0}
+.card .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.card:hover{border-color:transparent}
+.card.kept{border-color:var(--acc);border:0;box-shadow:none}
+.card.dropped .ph{opacity:.28}
+.card.picked{border-color:var(--pick);border:0;box-shadow:none}
+.card.cur{outline-offset:1px;outline:0}
+.card.intray .ph{box-shadow:none}
+.card .qa{display:flex;gap:4px}
+.card .qa button{border-radius:6px;width:28px;height:24px;padding:0;font-size:12px;border:0;background:rgba(255,255,255,.07)}
+.card.kept .qa .k{background:var(--acc);color:#111;border-color:var(--acc)}
+.card.dropped .qa .d{background:var(--drop);color:#fff;border-color:var(--drop)}
+.card .st{color:var(--star);letter-spacing:-1px;white-space:nowrap}
+.card .tg{font-size:11px;color:#a9c4ee;white-space:nowrap}
+.heart{border-radius:999px;width:32px;height:26px;color:#6d6f75;font-size:14px;padding:0;flex:0 0 auto;border:0;background:rgba(255,255,255,.07)}
+.card.picked .heart{background:var(--pick);color:#fff;border-color:var(--pick)}
+/* 비교 */
+.cmp{position:fixed;inset:0;background:#070708;z-index:40;display:grid;grid-template-rows:auto 1fr}
+.cmp-top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:0}
+.cmp-grid{display:grid;gap:4px;min-height:0;padding:4px}
+.cmp-grid.n2{grid-template-columns:1fr 1fr}
+.cmp-grid.n3{grid-template-columns:repeat(3,1fr)}
+.cmp-grid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.cpane{display:grid;grid-template-rows:auto 1fr auto;min-height:0;overflow:hidden;border:0;border-radius:6px;background:#0a0a0b}
+.cpane.kept{border-color:var(--acc)}
+.cpane.dropped{border-color:var(--drop)}
+.cpane.picked{border-color:var(--pick)}
+.cp-h{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12.5px;background:none}
+.cp-f{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12.5px;justify-content:center;flex-wrap:wrap;background:none}
+.cp-h .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-h .dir{color:var(--muted)}
+.cp-h .x{border:0;background:none;color:var(--muted);font-size:14px}
+.cp-f .btn{padding:4px 10px;font-size:12.5px}
+.cp-f .btn.k.on{background:var(--acc);color:#111;border-color:var(--acc)}
+.cp-f .btn.d.on{background:var(--drop);color:#fff;border-color:var(--drop)}
+.cp-f .btn.p.on{background:var(--pick);color:#fff;border-color:var(--pick)}
+.cp-f .sb{border:0;background:none;font-size:18px;color:#55575d;padding:0 1px}
+.cp-f .sb.on{color:var(--star)}
+/* 모달, 알림 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);display:grid;place-items:center;z-index:60;padding:20px}
+.modal{background:var(--panel);border-radius:16px;padding:26px 28px;width:min(640px,100%);max-height:90vh;overflow:auto;border:0;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.modal p{line-height:1.7}
+.keys{display:grid;grid-template-columns:max-content 1fr;gap:7px 16px;margin:16px 0;font-size:13px;align-items:center}
+.keys span{color:var(--muted)}
+.keys kbd{justify-self:start;font-size:12px;padding:1px 8px}
+.menu{display:flex;flex-direction:column;margin:14px 0;gap:2px}
+.result textarea{width:100%;min-height:110px;max-height:260px;color:var(--text);border-radius:8px;padding:10px;font:12.5px/1.6 ui-monospace,Consolas,monospace;resize:vertical;border:0;background:rgba(0,0,0,.35)}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px;margin:14px 0}
+.mini div{aspect-ratio:1;background:#000;border-radius:4px;overflow:hidden}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.toast{position:fixed;left:50%;bottom:126px;transform:translateX(-50%);background:#f2efe9;color:#161616;padding:10px 18px;border-radius:10px;font-size:13.5px;z-index:90;box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+/* ───── 평평하게: 상자 안의 상자 줄이기 ───── */
+.act kbd,.tools kbd,.steps kbd{background:none;padding:0;min-width:0;color:#6f7076}
+.btn:not(.primary){background:rgba(255,255,255,.07)}
+.btn:not(.primary):hover:not(:disabled){background:rgba(255,255,255,.12)}
+/* 위쪽 */
+/* 오른쪽 패널 */
+.act.big:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.act.keep.on:hover{background:var(--acc)}
+.act.drop.on:hover{background:var(--drop)}
+.act.pick.on:hover{background:var(--pick)}
+.stars button:hover{color:#8a7a4c}
+.tag:hover{background:rgba(255,255,255,.1)}
+.tag.on kbd{color:#cfe0ff}
+/* 모아 보기 카드: 사진과 이름만 */
+.card:hover .ph{filter:brightness(1.08)}
+.card.kept .ph{box-shadow:none}
+.card.picked .ph{box-shadow:none}
+.card.cur .ph{outline-offset:3px;outline:0}
+.card.kept.intray .ph{box-shadow:none}
+.card.picked.intray .ph{box-shadow:none}
+.card.intray .ph::after{content:'비교함';position:absolute;right:6px;top:6px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:rgba(61,95,146,.92);color:#e3edff}
+.card .qa button:hover,.heart:hover{background:rgba(255,255,255,.14)}
+/* 비교 */
+.cpane.kept .stage{box-shadow:inset 0 0 0 2px var(--acc)}
+.cpane.dropped .stage{box-shadow:inset 0 0 0 2px var(--drop)}
+.cpane.picked .stage{box-shadow:inset 0 0 0 2px var(--pick)}
+/* 모달 */
+.menu .act{padding:12px}
+/* 카드 사진: 검은 정사각 배경 없이 사진 모양 그대로 */
+.card .ph img[data-tall]{width:auto;height:100%}
+.card .ph img:not([src]){width:100%;height:66%;background:#17181b}
+.card.kept .ph img{box-shadow:0 0 0 2px var(--acc)}
+.card.picked .ph img{box-shadow:0 0 0 2px var(--pick)}
+.card.cur .ph img{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const DEFAULT_TAGS = ['두 사람', '신부 단독', '신랑 단독', '디테일', '풀샷'];
+let savedCount = 20;
+try { savedCount = Math.max(1, Math.round(+localStorage.getItem('wsel:count')) || 20); } catch (e) {}
+const CFG = { count: savedCount, tags: DEFAULT_TAGS, gap: 2 };
+const TAG_KEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI'];
+const TAG_LABELS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'];
+const STEP_NAMES = ['', '살리기', '별점', '최종 선택'];
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Number(n).toLocaleString('ko-KR');
+const app = $('#app');
+
+/* ───────────── 공통: 알림, 모달 ───────────── */
+let toastT = 0;
+function toast(msg) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), Math.max(2400, msg.length * 80));
+}
+function modal(html) {
+  closeModal();
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  o.innerHTML = `<div class="modal">${html}</div>`;
+  o.addEventListener('mousedown', e => { if (e.target === o) closeModal(); });
+  document.body.appendChild(o);
+  return o;
+}
+function closeModal() { document.querySelectorAll('.overlay').forEach(o => o.remove()); }
+
+/* ───────────── 시작 화면 ───────────── */
+function N() { return CFG.count; }
+function TAGS() { return CFG.tags; }
+
+function showWelcome() {
+  app.innerHTML = `<div class="page"><div class="welcome">
+    <div class="eyebrow">WEDDING SNAP SELECT</div>
+    <h1 class="couple">웨딩스냅 셀렉</h1>
+    <p class="lead">촬영한 사진 중 최종 <input id="cnt" class="cnt" type="number" min="1" max="999"> 장을 골라요.</p>
+    <ol class="steps3">
+      <li><span>1</span><b>살리기</b><p>마음에 드는 사진만 빠르게 살려요.<br>목표 약 <em data-x="10"></em>장</p></li>
+      <li><span>2</span><b>별점</b><p>살린 사진에 별점과 장면을 붙여요.<br>목표 ★4 이상 약 <em data-x="3"></em>장</p></li>
+      <li><span>3</span><b>최종 선택</b><p>나란히 비교하며<br>정확히 <em data-x="1"></em>장을 골라요.</p></li>
+    </ol>
+    <button class="btn primary xl" id="open">사진 폴더 열기</button>
+    <p class="muted small" style="margin-top:16px">압축을 푼 사진 폴더를 선택하세요. 사진은 이 컴퓨터 밖으로 나가지 않아요.<br>진행 상황은 자동 저장돼요. 같은 폴더를 다시 열면 이어서 할 수 있어요.</p>
+    ${window.showDirectoryPicker ? '' : '<p class="warn small">크롬이나 엣지에서 열면 더 빠르고, 고른 사진을 새 폴더로 저장하는 기능까지 쓸 수 있어요.</p>'}
+  </div></div>`;
+  const inp = $('#cnt');
+  inp.value = N();
+  const upd = () => {
+    const v = Math.round(+inp.value);
+    if (v >= 1 && v <= 999) { CFG.count = v; try { localStorage.setItem('wsel:count', v); } catch (e) {} }
+    document.querySelectorAll('.steps3 em').forEach(el => { el.textContent = fmt(N() * +el.dataset.x); });
+  };
+  inp.addEventListener('input', upd); upd();
+  $('#open').onclick = () => { upd(); openFolder(); };
+}
+
+function showLoading(label, n, total) {
+  if (!$('#loading')) {
+    app.innerHTML = `<div class="page"><div class="loading" id="loading"><h2 id="ld-l"></h2><p class="muted" id="ld-n"></p><div class="bar"><i id="ld-b"></i></div>
+      <button class="btn" id="ld-x" style="margin-top:22px">취소하고 ${P.length ? '하던 폴더로 돌아가기' : '처음으로'}</button></div></div>`;
+    $('#ld-x').onclick = () => { if (LOAD) LOAD.cancel = true; backFromLoading(); };
+    const t = $('#toast'); if (t) t.classList.remove('show');
+  }
+  $('#ld-l').textContent = label;
+  $('#ld-n').textContent = total ? `${fmt(n)} / ${fmt(total)}장` : (n ? `${fmt(n)}장 찾음` : '');
+  $('#ld-b').style.width = total ? (n / total * 100) + '%' : '0';
+}
+
+/* ───────────── 폴더 읽기 ───────────── */
+let FOLDER = '', LOAD = null, MULTI_DIR = false, SRC_ALL = null, DIRNOTE = '';
+const dirOf = path => { const i = path.lastIndexOf('/'); return i < 0 ? '' : path.slice(0, i); };
+
+// 하위 폴더가 있으면 어떤 폴더의 사진을 볼지 고른다. 취소하면 null
+function chooseDirs(entries, name) {
+  return new Promise(res => {
+    const cnt = new Map();
+    for (const e of entries) { const d = dirOf(e.path); cnt.set(d, (cnt.get(d) || 0) + 1); }
+    const dirs = [...cnt.keys()].sort((a, b) => a === '' ? -1 : b === '' ? 1 : a.localeCompare(b, undefined, { numeric: true }));
+    const skey = 'wseldir:' + hash(dirs.join('\n'));
+    let prev = null; try { prev = JSON.parse(localStorage.getItem(skey)); } catch (e) {}
+    const sel = new Set(Array.isArray(prev) ? prev.filter(d => cnt.has(d)) : dirs);
+    if (!sel.size) dirs.forEach(d => sel.add(d));
+    const subN = dirs.filter(d => d).length;
+    app.innerHTML = `<div class="page"><div class="dpick">
+      <div class="eyebrow">폴더 고르기</div>
+      <h2>${name ? `'${esc(name)}' 안에` : '고른 폴더 안에'} 폴더가 ${subN}개 있어요</h2>
+      <p class="muted">사진을 볼 폴더만 체크하세요. 원본과 보정본처럼 같은 사진이 두 벌이면 한쪽만 고르면 돼요.</p>
+      <div class="dq"><button class="btn sm" data-q="all">모두 선택</button>${cnt.has('') ? '<button class="btn sm" data-q="top">맨 위 폴더만</button>' : ''}<button class="btn sm" data-q="none">모두 해제</button></div>
+      <div class="dlist">${dirs.map(d => {
+        const parts = d ? d.split('/') : [];
+        const label = d ? (parts.length > 1 ? `<i>${esc(parts.slice(0, -1).join(' / '))} / </i>` : '') + esc(parts[parts.length - 1]) : '맨 위 폴더 <i>(하위 폴더 밖에 있는 사진)</i>';
+        return `<label><input type="checkbox" value="${esc(d)}"${sel.has(d) ? ' checked' : ''}><span class="dn">${label}</span><span class="dc">${fmt(cnt.get(d))}장</span></label>`;
+      }).join('')}</div>
+      <div class="actions"><button class="btn" id="dp-x">취소</button><span style="flex:1"></span><button class="btn primary" id="dp-go"></button></div>
+    </div></div>`;
+    const boxes = [...app.querySelectorAll('.dlist input')];
+    const upd = () => {
+      sel.clear(); boxes.forEach(b => { if (b.checked) sel.add(b.value); });
+      let n = 0; sel.forEach(d => { n += cnt.get(d); });
+      const go = $('#dp-go'); go.disabled = !n;
+      go.textContent = n ? `${fmt(n)}장으로 시작` : '폴더를 하나 이상 고르세요';
+    };
+    app.querySelector('.dlist').addEventListener('change', upd);
+    app.querySelector('.dq').addEventListener('click', e => {
+      const q = e.target.closest('[data-q]'); if (!q) return;
+      boxes.forEach(b => { b.checked = q.dataset.q === 'all' || (q.dataset.q === 'top' && b.value === ''); });
+      upd();
+    });
+    $('#dp-x').onclick = () => res(null);
+    $('#dp-go').onclick = () => {
+      try { localStorage.setItem(skey, JSON.stringify([...sel])); } catch (e) {}
+      const out = entries.filter(e => sel.has(dirOf(e.path)));
+      out.note = sel.size < dirs.length ? `폴더 ${sel.size}/${dirs.length}` : '';
+      res(out);
+    };
+    upd();
+    $('#dp-go').focus();
+  });
+}
+async function pickDirsAndLoad(all, name) {
+  let use = all;
+  if (new Set(all.map(e => dirOf(e.path))).size > 1) {
+    use = await chooseDirs(all, name);
+    if (!use) { if (LOAD) LOAD.cancel = true; backFromLoading(); return; }
+  }
+  use.all = all;
+  await loadPhotos(use, name);
+}
+async function rechooseDirs() {
+  if (!SRC_ALL || LOAD) return;
+  saveNow(); closeCompare(true); closeModal();
+  LOAD = { cancel: false };
+  const sub = await chooseDirs(SRC_ALL.entries, SRC_ALL.name);
+  if (!sub) { backFromLoading(); return; }
+  sub.all = SRC_ALL.entries;
+  await loadPhotos(sub, SRC_ALL.name);
+}
+// 폴더를 잘못 골랐거나 취소하면 하던 화면(없으면 첫 화면)으로 돌아간다
+function backFromLoading() {
+  LOAD = null;
+  if (S && P.length) showMain(false); else showWelcome();
+}
+const isJpg = name => /\.jpe?g$/i.test(name) && !name.startsWith('._');
+
+async function walk(dir, prefix, out, onCount, tok) {
+  for await (const [name, h] of dir.entries()) {
+    if (tok.cancel) return;
+    if (h.kind === 'file') {
+      if (isJpg(name)) { out.push({ path: prefix + name, file: await h.getFile() }); if (out.length % 50 === 0) onCount(out.length); }
+    } else if (h.kind === 'directory' && !name.startsWith('.') && name !== '__MACOSX') {
+      await walk(h, prefix + name + '/', out, onCount, tok);
+    }
+  }
+}
+
+function pickViaInput() {
+  return new Promise(res => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.multiple = true; inp.webkitdirectory = true; inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = () => {
+      const out = [];
+      const f0 = inp.files[0];
+      out.name = f0 && f0.webkitRelativePath ? f0.webkitRelativePath.split('/')[0] : '';
+      for (const f of inp.files) {
+        if (!isJpg(f.name) || /(^|\/)(__MACOSX|\.)/.test(f.webkitRelativePath || '')) continue;
+        const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name;
+        out.push({ path: rel, file: f });
+      }
+      inp.remove(); res(out);
+    };
+    inp.addEventListener('cancel', () => { inp.remove(); res(null); });
+    inp.click();
+  });
+}
+
+async function openFolder() {
+  if (LOAD) return;
+  let entries, name = '';
+  // 창에서 취소하면 아무것도 바뀌지 않는다 (하던 셀렉 유지)
+  if (window.showDirectoryPicker) {
+    let dir;
+    try { dir = await window.showDirectoryPicker({ id: 'wsel-src', mode: 'read' }); }
+    catch (e) { if (e.name !== 'AbortError') toast('폴더를 열 수 없어요: ' + e.message); return; }
+    if (S) { saveNow(); closeCompare(true); closeModal(); }
+    const tok = LOAD = { cancel: false };
+    showLoading('사진 찾는 중…', 0, 0);
+    entries = []; name = dir.name;
+    try { await walk(dir, '', entries, n => { if (!tok.cancel) showLoading('사진 찾는 중…', n, 0); }, tok); }
+    catch (e) { if (tok.cancel) return; backFromLoading(); toast('폴더를 읽는 중 문제가 생겼어요: ' + e.message); return; }
+    if (tok.cancel) return;
+  } else {
+    entries = await pickViaInput();
+    if (!entries) return;
+    name = entries.name;
+    if (S) { saveNow(); closeCompare(true); closeModal(); }
+    LOAD = { cancel: false };
+  }
+  if (!entries.length) {
+    backFromLoading();
+    toast(`${name ? `'${name}' 폴더에` : '이 폴더에'} JPG 사진이 없어요. 압축을 푼 폴더를 골랐는지 확인해 주세요.`);
+    return;
+  }
+  await pickDirsAndLoad(entries, name);
+}
+
+/* ───────────── EXIF: 촬영 시각, 방향, 내장 썸네일 ───────────── */
+async function readExif(file) {
+  const buf = await file.slice(0, 196608).arrayBuffer();
+  const dv = new DataView(buf);
+  if (dv.byteLength < 4 || dv.getUint16(0) !== 0xFFD8) return {};
+  let o = 2;
+  while (o + 4 <= dv.byteLength) {
+    if (dv.getUint8(o) !== 0xFF) break;
+    const marker = dv.getUint8(o + 1);
+    if (marker === 0xD9 || marker === 0xDA) break;
+    const len = dv.getUint16(o + 2);
+    if (marker === 0xE1 && o + 10 <= dv.byteLength && dv.getUint32(o + 4) === 0x45786966) {
+      return parseTiff(dv, o + 10, Math.min(dv.byteLength, o + 2 + len));
+    }
+    o += 2 + len;
+  }
+  return {};
+}
+function parseTiff(dv, t, end) {
+  const le = dv.getUint16(t) === 0x4949;
+  const u16 = p => dv.getUint16(p, le), u32 = p => dv.getUint32(p, le);
+  if (u16(t + 2) !== 42) return {};
+  const out = {};
+  const readIFD = (off, cb) => {
+    const p = t + off;
+    if (!off || p + 2 > end) return 0;
+    const n = u16(p);
+    for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; if (e + 12 > end) break; cb(u16(e), u32(e + 4), e + 8); }
+    const nx = p + 2 + n * 12;
+    return nx + 4 <= end ? u32(nx) : 0;
+  };
+  const str = (count, vp) => {
+    const start = count > 4 ? t + u32(vp) : vp;
+    let s = '';
+    for (let i = 0; i < count && start + i < end; i++) { const c = dv.getUint8(start + i); if (!c) break; s += String.fromCharCode(c); }
+    return s;
+  };
+  let exifOff = 0;
+  const ifd1 = readIFD(u32(t + 4), (tag, count, vp) => {
+    if (tag === 0x0112) out.orient = u16(vp);
+    else if (tag === 0x8769) exifOff = u32(vp);
+    else if (tag === 0x0132) out.dt0 = str(count, vp);
+  });
+  if (exifOff) readIFD(exifOff, (tag, count, vp) => {
+    if (tag === 0x9003) out.dt = str(count, vp);
+    else if (tag === 0x9291) out.sub = str(count, vp);
+  });
+  if (ifd1) {
+    let to = 0, tl = 0;
+    readIFD(ifd1, (tag, count, vp) => { if (tag === 0x0201) to = u32(vp); else if (tag === 0x0202) tl = u32(vp); });
+    if (to && tl) out.thumb = { start: t + to, len: tl };
+  }
+  return out;
+}
+function parseDT(s, sub) {
+  const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(s || '');
+  if (!m) return null;
+  let t = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  if (sub && /^\d+$/.test(sub.trim())) t += Math.round(parseFloat('0.' + sub.trim()) * 1000);
+  return t;
+}
+
+/* ───────────── 상태 ───────────── */
+let P = [], PBY = {}, G = [], S = null, KEY = '', UNDO = [];
+let pane = null, gridSig = '', io = null, cmp = null, scrollCur = false;
+
+function hash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
+function freshState() {
+  return { v: 1, round: 1, pos: { 1: null, 2: null, 3: null }, view: { 1: 'viewer', 2: 'viewer', 3: 'grid' },
+           filter: { 1: 'all', 2: 'all', 3: null }, tray: [], seen: {}, marks: {} };
+}
+function loadState() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(freshState(), s); } catch (e) {}
+  return null;
+}
+let saveT = 0;
+function dirty() { clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
+function saveNow() {
+  if (!S || !KEY) return;
+  const marks = {};
+  for (const p of P) { const m = p.m; if (m.k || m.s || m.t != null || m.f) marks[p.path] = Object.assign({}, m, { z: p.file.size }); }
+  try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { marks, saved: Date.now() }))); }
+  catch (e) { console.warn('저장 실패', e); }
+}
+window.addEventListener('beforeunload', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+
+async function loadPhotos(entries, name) {
+  const tok = LOAD || (LOAD = { cancel: false });
+  entries.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+  const photos = entries.map(e => ({ path: e.path, name: e.path.split('/').pop(), file: e.file, orient: 1, time: null, thumb: null }));
+  const total = photos.length;
+  let next = 0, done = 0;
+  showLoading('사진 읽는 중…', 0, total);
+  await Promise.all(Array.from({ length: 12 }, async () => {
+    while (next < photos.length && !tok.cancel) {
+      const p = photos[next++];
+      try {
+        const ex = await readExif(p.file);
+        p.orient = ex.orient || 1;
+        p.time = parseDT(ex.dt || ex.dt0, ex.sub);
+        p.thumb = ex.thumb && ex.thumb.start + ex.thumb.len <= p.file.size ? ex.thumb : null;
+      } catch (e) {}
+      done++;
+      if ((done % 20 === 0 || done === total) && !tok.cancel) showLoading('사진 읽는 중…', done, total);
+    }
+  }));
+  if (tok.cancel) return;
+  LOAD = null;
+  photos.sort((a, b) => {
+    if (a.time != null && b.time != null && a.time !== b.time) return a.time - b.time;
+    if ((a.time == null) !== (b.time == null)) return a.time == null ? 1 : -1;
+    return a.path.localeCompare(b.path, undefined, { numeric: true });
+  });
+  const gapMs = CFG.gap * 1000;
+  G = [];
+  photos.forEach((p, i) => {
+    p.idx = i;
+    const prev = photos[i - 1];
+    if (prev && prev.time != null && p.time != null && p.time - prev.time <= gapMs) { p.g = prev.g; G[p.g].push(p); }
+    else { p.g = G.length; G.push([p]); }
+  });
+  if (P.length) { // 이전 폴더의 썸네일·원본 연결을 정리
+    TQ.length = 0;
+    for (const q of P) if (q.tUrl) URL.revokeObjectURL(q.tUrl);
+    gcFull(new Set());
+  }
+  FOLDER = name || '';
+  SRC_ALL = { entries: entries.all || entries, name: FOLDER };
+  DIRNOTE = entries.note || '';
+  MULTI_DIR = new Set(photos.map(p => p.path.slice(0, p.path.lastIndexOf('/') + 1))).size > 1;
+  P = photos; PBY = {};
+  P.forEach(p => { PBY[p.path] = p; });
+
+  KEY = 'wsel:' + hash(P.map(p => p.path).join('\n'));
+  let saved = loadState(), note = '';
+  if (!saved) { // 폴더 구성이 달라졌어도 같은 사진(파일 이름 + 크기)이면 지난 기록을 이어 쓴다
+    const found = findByNames();
+    if (found) {
+      saved = found.state;
+      note = `파일 이름으로 지난 셀렉을 찾아 이어서 해요` + (found.miss ? ` (기록 중 ${fmt(found.miss)}장은 이 폴더에 없어요)` : '');
+    }
+  }
+  S = saved || freshState();
+  let restored = false;
+  for (const p of P) {
+    const m = S.marks[p.path] || (S.marks[p.path] = {});
+    if (m.t != null && m.t >= TAGS().length) delete m.t;
+    if (m.k || m.s || m.f) restored = true;
+    p.m = m;
+  }
+  S.tray = S.tray.filter(x => PBY[x]);
+  UNDO = [];
+  if (note) saveNow();
+  showMain(restored, note);
+}
+
+// 예전 기록의 사진 경로 → 지금 폴더의 같은 사진
+function matchPath(oldPath, size, byName) {
+  const name = oldPath.split('/').pop().toLowerCase();
+  let c = byName.get(name) || [];
+  if (size != null) c = c.filter(p => p.file.size === size);
+  if (c.length <= 1) return c[0] || null;
+  // 이름이 같은 사진이 여러 장이면 경로 뒷부분이 가장 많이 같은 사진
+  const os = oldPath.toLowerCase().split('/').reverse();
+  const score = p => { const ps = p.path.toLowerCase().split('/').reverse(); let i = 0; while (i < os.length && i < ps.length && os[i] === ps[i]) i++; return i; };
+  const sc = c.map(score), top = Math.max(...sc);
+  return sc.filter(x => x === top).length === 1 ? c[sc.indexOf(top)] : null;
+}
+function findByNames() {
+  const byName = new Map();
+  for (const p of P) { const n = p.name.toLowerCase(); if (!byName.has(n)) byName.set(n, []); byName.get(n).push(p); }
+  let best = null;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('wsel:') || k === 'wsel:count' || k === KEY) continue;
+      let st; try { st = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+      if (!st || st.v !== 1 || !st.marks) continue;
+      const old = Object.keys(st.marks).filter(x => { const m = st.marks[x]; return m && (m.k || m.s || m.t != null || m.f); });
+      if (!old.length) continue;
+      const map = new Map(), used = new Set();
+      let sized = 0;
+      for (const op of old) { const z = st.marks[op].z, q = matchPath(op, z, byName); if (q && !used.has(q)) { map.set(op, q); used.add(q); if (z != null) sized++; } }
+      // 크기까지 같은 사진이 있으면 같은 촬영. 이름만 있는 예전 기록은 절반 이상 맞아야 한다
+      if (!sized && map.size < Math.max(1, old.length * 0.5)) continue;
+      if (!best || map.size > best.map.size || (map.size === best.map.size && (st.saved || 0) > (best.st.saved || 0))) best = { st, map, total: old.length };
+    }
+  } catch (e) { return null; }
+  if (!best) return null;
+  const { st, map } = best, byOld = op => { const q = map.get(op) || (op ? matchPath(op, null, byName) : null); return q ? q.path : null; };
+  const marks = {};
+  for (const [op, q] of map) marks[q.path] = st.marks[op];
+  st.marks = marks;
+  st.tray = (st.tray || []).map(byOld).filter(Boolean);
+  const pos = st.pos || {};
+  st.pos = { 1: byOld(pos[1]), 2: byOld(pos[2]), 3: byOld(pos[3]) };
+  return { state: Object.assign(freshState(), st), miss: best.total - map.size };
+}
+
+/* ───────────── 썸네일 ───────────── */
+function thumbUrl(p) {
+  if (p.tUrl) return p.tUrl;
+  if (p.thumb) {
+    p.tUrl = URL.createObjectURL(p.file.slice(p.thumb.start, p.thumb.start + p.thumb.len, 'image/jpeg'));
+    p.trot = [3, 6, 8].includes(p.orient);
+    return p.tUrl;
+  }
+  return '';
+}
+function rotCls(p) { return p.tUrl && p.trot ? 'r' + p.orient : ''; }
+function thumbImg(p) {
+  const u = thumbUrl(p);
+  return `<img data-t="${p.idx}" alt="" ${u ? `src="${u}"` : ''} class="${rotCls(p)}" decoding="async">`;
+}
+const TQ = []; let tActive = 0;
+function needThumb(p) {
+  if (!p || p.tUrl || p.tPending || p.tFail) return;
+  p.tPending = true; TQ.push(p); pumpThumbs();
+}
+function pumpThumbs() {
+  while (tActive < 3 && TQ.length) {
+    const p = TQ.pop(); // 가장 최근에 화면에 들어온 사진부터
+    tActive++;
+    makeThumb(p).finally(() => { tActive--; p.tPending = false; pumpThumbs(); });
+  }
+}
+async function makeThumb(p) {
+  try {
+    const bmp = await createImageBitmap(p.file, { resizeWidth: 360, resizeQuality: 'medium' });
+    const c = document.createElement('canvas');
+    c.width = bmp.width; c.height = bmp.height;
+    c.getContext('2d').drawImage(bmp, 0, 0);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    if (P[p.idx] !== p) return;
+    p.tUrl = URL.createObjectURL(blob); p.trot = false;
+    document.querySelectorAll(`img[data-t="${p.idx}"]`).forEach(im => { im.src = p.tUrl; im.className = ''; });
+  } catch (e) { p.tFail = true; }
+}
+// 모아 보기 카드: 세로 사진은 높이에 맞춘다
+document.addEventListener('load', e => {
+  const im = e.target;
+  if (!(im instanceof HTMLImageElement) || !im.closest('.card')) return;
+  if (im.naturalHeight > im.naturalWidth) im.dataset.tall = '1'; else delete im.dataset.tall;
+}, true);
+// 내장 썸네일이 깨졌으면 직접 만든다
+document.addEventListener('error', e => {
+  const im = e.target;
+  if (!(im instanceof HTMLImageElement) || !im.dataset.t) return;
+  const p = P[im.dataset.t];
+  if (p && p.thumb && p.tUrl && im.getAttribute('src') === p.tUrl) {
+    URL.revokeObjectURL(p.tUrl); p.tUrl = null; p.thumb = null; im.removeAttribute('src'); needThumb(p);
+  }
+}, true);
+
+/* ───────────── 원본 이미지 (크게 보기) ───────────── */
+const FULL = new Map(), PRE = new Map();
+function fullUrl(p) {
+  let u = FULL.get(p.path);
+  if (!u) { u = URL.createObjectURL(p.file); FULL.set(p.path, u); }
+  return u;
+}
+function preload(p) {
+  if (PRE.has(p.path)) return;
+  const im = new Image(); im.src = fullUrl(p);
+  if (im.decode) im.decode().catch(() => {});
+  PRE.set(p.path, im);
+}
+function gcFull(keep) {
+  for (const [k, u] of FULL) {
+    if (!keep.has(k)) { URL.revokeObjectURL(u); FULL.delete(k); PRE.delete(k); }
+  }
+}
+
+/* 확대·이동이 되는 사진 판 */
+class Pane {
+  constructor(stage, onSync) {
+    this.st = stage; this.onSync = onSync;
+    this.img = new Image(); this.img.alt = ''; this.img.draggable = false;
+    stage.prepend(this.img);
+    this.z = false; this.s = 1; this.cx = 0.5; this.cy = 0.5; this.nw = 0; this.nh = 0; this.url = '';
+    let sx = 0, sy = 0, pcx = 0, pcy = 0, moved = false, down = false;
+    stage.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button') || !this.nw) return;
+      down = true; moved = false; sx = e.clientX; sy = e.clientY; pcx = this.cx; pcy = this.cy;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) > 4) moved = true;
+      if (moved && this.z) {
+        stage.classList.add('dragging');
+        const s = this.scale();
+        this.cx = pcx - dx / (this.nw * s); this.cy = pcy - dy / (this.nh * s);
+        this.layout(); this.sync();
+      }
+    });
+    const up = e => {
+      if (!down) return;
+      down = false; stage.classList.remove('dragging');
+      if (!moved && e.type === 'pointerup') { const r = stage.getBoundingClientRect(); this.toggle(e.clientX - r.left, e.clientY - r.top); }
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', e => {
+      if (!this.nw || down) return;
+      e.preventDefault();
+      const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+      const r = stage.getBoundingClientRect();
+      this.zoomAt(this.scale() * Math.exp(-Math.max(-300, Math.min(300, d)) * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    this.ro = new ResizeObserver(() => this.layout());
+    this.ro.observe(stage);
+  }
+  load(url, keepZoom) {
+    if (url === this.url) return;
+    this.url = url;
+    const im = new Image(); im.alt = ''; im.draggable = false; im.src = url;
+    const swap = () => {
+      if (this.url !== url) return;
+      if (!keepZoom) { this.z = false; this.cx = 0.5; this.cy = 0.5; }
+      this.img.replaceWith(im); this.img = im;
+      this.nw = im.naturalWidth || 1; this.nh = im.naturalHeight || 1;
+      this.layout(); if (this.onZoom) this.onZoom(this.z);
+    };
+    (im.decode ? im.decode() : Promise.resolve()).then(swap, swap);
+  }
+  clear() { this.url = ''; this.nw = 0; this.img.removeAttribute('src'); this.img.style.width = '0'; }
+  fit() { return Math.min(this.st.clientWidth / this.nw, this.st.clientHeight / this.nh); }
+  scale() { const f = this.fit(); return this.z ? Math.max(f, this.s) : f; }
+  maxScale() { return Math.max(4, this.fit() * 2); }
+  layout() {
+    if (!this.nw) return;
+    const W = this.st.clientWidth, H = this.st.clientHeight;
+    if (!W || !H) return;
+    const s = this.scale(), w = this.nw * s, h = this.nh * s;
+    let x, y;
+    if (!this.z) { x = (W - w) / 2; y = (H - h) / 2; }
+    else {
+      x = W / 2 - this.cx * w; y = H / 2 - this.cy * h;
+      x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, x));
+      y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, y));
+      this.cx = (W / 2 - x) / w; this.cy = (H / 2 - y) / h;
+    }
+    const st = this.img.style;
+    st.width = w + 'px'; st.height = h + 'px'; st.transform = `translate(${x}px,${y}px)`;
+    this.st.classList.toggle('zoomed', this.z);
+    this.lx = x; this.ly = y; this.lw = w; this.lh = h;
+  }
+  toggle(px, py) {
+    if (!this.nw) return;
+    if (!this.z) {
+      if (px == null) { px = this.st.clientWidth / 2; py = this.st.clientHeight / 2; }
+      this.cx = Math.min(1, Math.max(0, (px - this.lx) / this.lw));
+      this.cy = Math.min(1, Math.max(0, (py - this.ly) / this.lh));
+      this.s = Math.max(1, this.fit() * 2);
+      this.z = true;
+    } else this.z = false;
+    this.layout(); this.sync();
+    if (this.onZoom) this.onZoom(this.z);
+  }
+  zoomAt(ns, px, py) {
+    if (!this.nw) return;
+    const f = this.fit(), was = this.z;
+    ns = Math.min(this.maxScale(), Math.max(f, ns));
+    if (ns <= f * 1.01) { if (!was) return; this.z = false; }
+    else {
+      const u = (px - this.lx) / this.lw, v = (py - this.ly) / this.lh;
+      const w = this.nw * ns, h = this.nh * ns, W = this.st.clientWidth, H = this.st.clientHeight;
+      this.cx = (W / 2 - px) / w + Math.min(1, Math.max(0, u));
+      this.cy = (H / 2 - py) / h + Math.min(1, Math.max(0, v));
+      this.s = ns; this.z = true;
+    }
+    this.layout(); this.sync();
+    if (this.onZoom) this.onZoom(this.z);
+  }
+  pct() { return Math.round(this.scale() * 100); }
+  setView(z, cx, cy, s) { this.z = z; this.cx = cx; this.cy = cy; if (s) this.s = s; this.layout(); }
+  sync() { if (this.onSync) this.onSync(this); }
+  destroy() { this.ro.disconnect(); }
+}
+
+/* ───────────── 목록과 위치 ───────────── */
+function list(round = S.round) {
+  const f = S.filter[round];
+  if (round === 1) {
+    if (f === 'todo') return P.filter(p => !p.m.k);
+    if (f === 'keep') return P.filter(p => p.m.k === 1);
+    if (f === 'drop') return P.filter(p => p.m.k === -1);
+    return P;
+  }
+  const kept = P.filter(p => p.m.k === 1);
+  if (round === 2) {
+    if (f === 'todo') return kept.filter(p => !p.m.s);
+    if (f === 's4') return kept.filter(p => (p.m.s || 0) >= 4);
+    return kept;
+  }
+  if (f === 'picked') return kept.filter(p => p.m.f);
+  const min = +f || 0;
+  return kept.filter(p => p.m.f || (p.m.s || 0) >= min);
+}
+function curIndex(L) {
+  if (!L.length) return -1;
+  const path = S.pos[S.round];
+  let i = L.findIndex(p => p.path === path);
+  if (i < 0) {
+    const ref = PBY[path];
+    if (ref) { i = L.findIndex(p => p.idx > ref.idx); if (i < 0) i = L.length - 1; }
+    else i = 0;
+  }
+  return i;
+}
+function curP() { const L = list(); const i = curIndex(L); return i < 0 ? null : L[i]; }
+
+function stats() {
+  const o = { total: P.length, dec: 0, keep: 0, drop: 0, starred: 0, s4: 0, picks: 0, byStar: [0, 0, 0, 0, 0, 0], tagPick: {} };
+  for (const p of P) {
+    const m = p.m;
+    if (m.k) o.dec++;
+    if (m.k === -1) o.drop++;
+    if (m.k === 1) {
+      o.keep++;
+      const s = m.s || 0;
+      o.byStar[s]++;
+      if (s) o.starred++;
+      if (s >= 4) o.s4++;
+      if (m.f) { o.picks++; if (m.t != null) o.tagPick[m.t] = (o.tagPick[m.t] || 0) + 1; }
+    }
+  }
+  return o;
+}
+const atLeast = (s, n) => s.byStar.slice(n).reduce((a, b) => a + b, 0);
+
+/* ───────────── 동작 ───────────── */
+function change(ps, fn) {
+  if (!ps.length) return;
+  UNDO.push({ batch: ps.map(p => ({ path: p.path, prev: Object.assign({}, p.m) })), round: S.round, pos: S.pos[S.round] });
+  if (UNDO.length > 300) UNDO.shift();
+  ps.forEach(fn);
+  dirty();
+}
+function undo() {
+  const u = UNDO.pop();
+  if (!u) return toast('되돌릴 작업이 없어요');
+  u.batch.forEach(b => { const m = PBY[b.path].m; Object.keys(m).forEach(k => delete m[k]); Object.assign(m, b.prev); });
+  S.round = u.round; S.pos[u.round] = u.pos;
+  dirty(); renderAll(); toast('되돌렸어요');
+}
+function setPos(p) { if (!p) return; S.pos[S.round] = p.path; renderAll(); }
+function go(d) {
+  const L = list(); if (!L.length) return;
+  let i = curIndex(L) + d;
+  if (i < 0) { i = 0; toast('첫 사진이에요'); }
+  if (i >= L.length) { i = L.length - 1; toast('마지막 사진이에요'); }
+  setPos(L[i]);
+}
+function goGroup(d) {
+  const L = list(), p = curP(); if (!p) return;
+  let q = null;
+  if (d > 0) q = L.find(x => x.g > p.g);
+  else { const prev = L.slice().reverse().find(x => x.g < p.g); if (prev) q = L.find(x => x.g === prev.g); }
+  if (q) setPos(q); else toast(d > 0 ? '마지막 묶음이에요' : '첫 묶음이에요');
+}
+function endToast() {
+  if (S.round === 1) {
+    const left = P.filter(p => !p.m.k).length;
+    toast(left ? `마지막 사진이에요. 아직 고르지 않은 사진이 ${fmt(left)}장 있어요` : '모두 봤어요! 위의 "다음: 2단계"를 눌러 주세요');
+  } else if (S.round === 2) toast('마지막 사진이에요. 위의 "다음: 3단계"를 눌러 주세요');
+  else toast('마지막 사진이에요');
+}
+function advanceFrom(p) {
+  const L = list();
+  const q = L.find(x => x.idx > p.idx);
+  if (q) S.pos[S.round] = q.path;
+  else { S.pos[S.round] = L.includes(p) ? p.path : (L.length ? L[L.length - 1].path : null); endToast(); }
+  renderAll();
+}
+function setKeep(p, v, adv = true) {
+  change([p], q => { if (v) q.m.k = v; else delete q.m.k; });
+  if (adv) advanceFrom(p); else renderAll();
+}
+function dropRest() {
+  const p = curP(); if (!p) return;
+  const ps = G[p.g].filter(x => !x.m.k);
+  change(ps, x => { x.m.k = -1; });
+  const q = list().find(x => x.g > p.g);
+  if (q) S.pos[1] = q.path; else endToast();
+  renderAll();
+  if (ps.length) toast(`이 묶음에서 ${ps.length}장을 버렸어요`);
+}
+function setStar(p, n, adv = true) {
+  change([p], q => { if (n) q.m.s = n; else delete q.m.s; });
+  if (adv && S.round === 2 && S.view[2] === 'viewer' && n) advanceFrom(p); else renderAll();
+}
+function setTag(p, i) {
+  if (i >= TAGS().length) return;
+  change([p], q => { if (q.m.t === i) delete q.m.t; else q.m.t = i; });
+  renderAll();
+}
+function togglePick(p) {
+  if (p.m.k !== 1) return;
+  change([p], q => { if (q.m.f) delete q.m.f; else q.m.f = 1; });
+  const s = stats();
+  if (p.m.f && s.picks > N()) toast(`목표 ${N()}장보다 ${s.picks - N()}장 많아요`);
+  else if (p.m.f && s.picks === N()) toast(`${N()}장을 모두 골랐어요! 위의 "셀렉 완료"를 눌러 주세요`);
+  renderAll();
+}
+function toggleTray(p) {
+  const i = S.tray.indexOf(p.path);
+  if (i >= 0) S.tray.splice(i, 1);
+  else {
+    if (S.tray.length >= 4) return toast('비교함에는 4장까지 담을 수 있어요');
+    S.tray.push(p.path);
+    toast(S.tray.length >= 2 ? `비교함 ${S.tray.length}장 · V 키를 누르면 나란히 비교해요` : '비교함에 담았어요. 한 장 더 담으면 비교할 수 있어요');
+  }
+  dirty(); renderAll();
+}
+function autoF3() {
+  const s = stats();
+  for (const m of [5, 4, 3, 2, 1]) if (atLeast(s, m) >= Math.ceil(N() * 1.5)) return String(m);
+  return '0';
+}
+function switchRound(r) {
+  S.round = r;
+  if (r === 3 && S.filter[3] == null) S.filter[3] = autoF3();
+  scrollCur = true;
+  renderAll(); maybeHelp();
+}
+function nextRound() {
+  if (S.round === 1) { if (!stats().keep) return toast('살린 사진이 아직 없어요'); switchRound(2); }
+  else if (S.round === 2) switchRound(3);
+}
+/* 전체화면: 사진만 화면 가득. 단축키는 그대로 쓸 수 있다 */
+const isFull = () => !!($('#main') && $('#main').classList.contains('full'));
+function setFull(on) {
+  const m = $('#main'); if (!m) return;
+  if (on) {
+    if (S.view[S.round] !== 'viewer') { S.view[S.round] = 'viewer'; scrollCur = true; renderAll(); }
+    m.classList.add('full');
+    const de = document.documentElement;
+    if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(() => {});
+    toast('전체화면 · F 또는 Esc로 나가기');
+  } else {
+    m.classList.remove('full');
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+  updFull();
+}
+function updFull() {
+  const f = isFull(), b = $('.fsbtn');
+  if (b) { b.textContent = f ? '전체화면 끝내기' : '⛶ 전체화면'; b.title = f ? '전체화면 끝내기 (F · Esc)' : '전체화면 (F)'; }
+}
+// 브라우저에서 Esc 등으로 전체화면이 풀리면 화면도 원래대로
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && isFull()) { $('#main').classList.remove('full'); updFull(); }
+});
+function toggleView() {
+  if (isFull()) setFull(false);
+  S.view[S.round] = S.view[S.round] === 'viewer' ? 'grid' : 'viewer';
+  scrollCur = true; renderAll();
+}
+function act(a) {
+  switch (a) {
+    case 'prev': return go(-1);
+    case 'next': return go(1);
+    case 'compare': return openCompare();
+    case 'view': return toggleView();
+    case 'undo': return undo();
+    case 'help': return showHelp(S.round);
+    case 'menu': return showMenu();
+    case 'next-round': return nextRound();
+    case 'complete': return showComplete();
+    case 'zoom': return pane.toggle();
+    case 'folder': return openFolder();
+    case 'full': return setFull(!isFull());
+  }
+  const p = curP(); if (!p) return;
+  if (a === 'keep') return setKeep(p, 1);
+  if (a === 'drop') return setKeep(p, -1);
+  if (a === 'dropRest') return dropRest();
+  if (a === 'pick') return togglePick(p);
+  if (a === 'tray') return toggleTray(p);
+  if (a.startsWith('star')) return setStar(p, +a.slice(4));
+  if (a.startsWith('tag')) return setTag(p, +a.slice(3));
+}
+
+/* ───────────── 메인 화면 ───────────── */
+function showMain(restored, note) {
+  app.innerHTML = `<div id="main">
+    <header class="top">
+      <div class="brand"><b>웨딩스냅 셀렉</b><button class="folder" data-a="folder" title="다른 사진 폴더 열기"><span class="fn">${esc(FOLDER || '사진 폴더')}</span>${DIRNOTE ? ' · ' + DIRNOTE : ''} · ${fmt(P.length)}장 <u>바꾸기</u></button></div>
+      <nav class="steps">${[1, 2, 3].map(r => `<button data-r="${r}"><i>${r}</i><span>${STEP_NAMES[r]}</span><small id="sc${r}"></small></button>`).join('')}</nav>
+      <div class="tools">
+        <button data-a="compare" id="b-tray" title="나란히 비교 (V)">비교함 <b id="trayN">0</b></button>
+        <button data-a="view" id="b-view"></button>
+        <button data-a="full" id="b-full" title="사진만 화면 가득 보기 (F)">전체화면 <kbd>F</kbd></button>
+        <button data-a="undo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
+        <button data-a="help" title="사용법 (?)">사용법</button>
+        <button data-a="menu" title="메뉴">☰</button>
+      </div>
+    </header>
+    <div class="subbar"><div class="chips" id="chips"></div><div class="sub-right" id="subright"></div></div>
+    <div class="content">
+      <div class="viewer" id="viewer">
+        <div class="stage" id="stage">
+          <div class="st-info" id="stinfo"></div><div class="st-badge" id="stbadge"></div>
+          <div class="st-zoom" id="stzoom"></div>
+          <button class="nav l" data-a="prev" title="이전 (←)">‹</button><button class="fsbtn" data-a="full" title="전체화면 (F)"></button><button class="nav r" data-a="next" title="다음 (→)">›</button>
+          <div class="empty" id="stempty" hidden></div>
+        </div>
+        <aside class="side" id="side"></aside>
+        <div class="strip" id="strip"></div>
+      </div>
+      <div class="gridwrap" id="gridwrap" hidden><div class="grid" id="grid"></div></div>
+    </div>
+  </div>`;
+  if (pane) pane.destroy();
+  if (io) io.disconnect();
+  pane = new Pane($('#stage'));
+  pane.onZoom = z => { $('#stzoom').textContent = z ? pane.pct() + '% · 휠로 확대·축소 · 드래그로 이동 · 클릭하면 원래대로' : '클릭하거나 휠을 굴리면 확대'; };
+  pane.onZoom(false);
+  gridSig = '';
+  io = new IntersectionObserver(ents => {
+    for (const e of ents) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const im = e.target.querySelector('img[data-t]');
+      if (!im || im.getAttribute('src')) continue;
+      const p = P[im.dataset.t];
+      const u = thumbUrl(p);
+      if (u) { im.src = u; im.className = rotCls(p); } else needThumb(p);
+    }
+  }, { root: $('#gridwrap'), rootMargin: '800px 0px' });
+
+  $('#main').addEventListener('click', onMainClick);
+  scrollCur = true;
+  renderAll();
+  updFull();
+  if (note) toast(note);
+  else if (restored) toast('지난번에 하던 셀렉을 이어서 해요');
+  else toast(`${FOLDER ? `'${FOLDER}' 폴더에서 ` : ''}사진 ${fmt(P.length)}장을 불러왔어요. 다른 폴더면 왼쪽 위 '바꾸기'를 누르세요`);
+  maybeHelp();
+}
+
+function onMainClick(e) {
+  const btn = e.target.closest('button');
+  if (btn) btn.blur();
+  const st = e.target.closest('.steps button');
+  if (st) return switchRound(+st.dataset.r);
+  const go = e.target.closest('[data-go]');
+  if (go) return switchRound(+go.dataset.go);
+  if (e.target.closest('[data-freset]')) { S.filter[S.round] = S.round === 3 ? '0' : 'all'; scrollCur = true; return renderAll(); }
+  const ch = e.target.closest('.chip');
+  if (ch) { S.filter[S.round] = ch.dataset.f; scrollCur = true; return renderAll(); }
+  const card = e.target.closest('.card');
+  if (card) {
+    const p = P[card.dataset.i];
+    const qa = e.target.closest('[data-a]');
+    if (qa) {
+      const a = qa.dataset.a;
+      if (a === 'keep' || a === 'drop') { const v = a === 'keep' ? 1 : -1; setKeep(p, p.m.k === v ? 0 : v, false); }
+      else if (a === 'pick') togglePick(p);
+      return;
+    }
+    S.pos[S.round] = p.path; S.view[S.round] = 'viewer';
+    return renderAll();
+  }
+  const th = e.target.closest('.th');
+  if (th) return setPos(P[th.dataset.i]);
+  const a = e.target.closest('[data-a]');
+  if (a && !a.disabled) act(a.dataset.a);
+}
+
+function renderAll() {
+  if (!$('#main')) return;
+  renderHeader(); renderSub();
+  const v = S.view[S.round];
+  $('#viewer').hidden = v !== 'viewer';
+  $('#gridwrap').hidden = v !== 'grid';
+  if (v === 'viewer') renderViewer(); else renderGrid();
+  if (cmp) renderCmp();
+  dirty();
+}
+
+function renderHeader() {
+  const s = stats();
+  document.querySelectorAll('.steps button').forEach(b => b.classList.toggle('on', +b.dataset.r === S.round));
+  $('#sc1').textContent = `${fmt(s.dec)}/${fmt(s.total)}`;
+  $('#sc2').textContent = `${fmt(s.starred)}/${fmt(s.keep)}`;
+  $('#sc3').textContent = `${s.picks}/${N()}`;
+  $('#trayN').textContent = S.tray.length;
+  $('#b-tray').classList.toggle('hot', S.tray.length >= 2);
+  $('#b-view').innerHTML = S.view[S.round] === 'viewer' ? '모아 보기 <kbd>G</kbd>' : '크게 보기 <kbd>G</kbd>';
+}
+
+function renderSub() {
+  const s = stats(), r = S.round, f = S.filter[r], n = N();
+  let chips = [], right = '';
+  if (r === 1) {
+    chips = [['all', '전체', s.total], ['todo', '안 고른 사진', s.total - s.dec], ['keep', '살림', s.keep], ['drop', '버림', s.drop]];
+    right = `<span>고른 사진 <b>${fmt(s.dec)}</b> / ${fmt(s.total)} · 살린 사진 <b>${fmt(s.keep)}</b>장 (목표 약 ${fmt(n * 10)}장)</span>
+      <button class="btn ${s.dec === s.total ? 'primary' : ''} sm" data-a="next-round">다음: 2단계 별점 →</button>`;
+  } else if (r === 2) {
+    chips = [['all', '살린 사진 전체', s.keep], ['todo', '별점 없음', s.keep - s.starred], ['s4', '★4 이상', s.s4]];
+    right = `<span>별점 매긴 사진 <b>${fmt(s.starred)}</b> / ${fmt(s.keep)} · ★4 이상 <b>${fmt(s.s4)}</b>장 (목표 약 ${fmt(n * 3)}장)</span>
+      <button class="btn ${s.keep && s.starred === s.keep ? 'primary' : ''} sm" data-a="next-round">다음: 3단계 최종 선택 →</button>`;
+  } else {
+    chips = [['5', '★5', atLeast(s, 5)], ['4', '★4 이상', atLeast(s, 4)], ['3', '★3 이상', atLeast(s, 3)], ['0', '살린 사진 전체', s.keep], ['picked', '고른 사진', s.picks]];
+    const tags = TAGS().map((t, i) => s.tagPick[i] ? `${esc(t)} ${s.tagPick[i]}` : '').filter(Boolean).join(' · ');
+    const diff = s.picks - n;
+    right = `${tags ? `<span class="tagdist">장면별 ${tags}</span>` : ''}
+      <span>고른 사진 <b class="${diff > 0 ? 'over' : diff === 0 ? 'okc' : ''}">${s.picks}</b> / ${n}장</span>
+      ${diff > 0 ? `<span class="over">${diff}장을 빼 주세요</span>` : diff < 0 ? `<span>${-diff}장 남음</span>` : ''}
+      <button class="btn primary sm" data-a="complete" ${diff === 0 ? '' : 'disabled'}>셀렉 완료</button>`;
+  }
+  $('#chips').innerHTML = chips.map(([k, l, c]) => `<button class="chip ${f === k ? 'on' : ''}" data-f="${k}">${l}<b>${fmt(c)}</b></button>`).join('');
+  $('#subright').innerHTML = right;
+}
+
+function emptyMsg() {
+  const s = stats();
+  if (S.round > 1 && !s.keep) return '<div>1단계에서 살린 사진이 여기에 나와요.</div><button class="btn primary" data-go="1">1단계 살리기로 가기</button>';
+  const msg = S.round === 3 && S.filter[3] === 'picked' ? '아직 고른 사진이 없어요.' : S.round === 3 ? '이 별점 이상인 사진이 없어요.' : '이 조건에 맞는 사진이 없어요.';
+  return `<div>${msg}</div><button class="btn" data-freset="1">살린 사진 전체 보기</button>`;
+}
+
+function fmtTime(p) {
+  if (p.time == null) return '';
+  const d = new Date(p.time), z = x => String(x).padStart(2, '0');
+  return `${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())}`;
+}
+function markHTML(q) {
+  const m = q.m;
+  if (S.round === 1) return m.k === 1 ? '<span class="mk k">✓</span>' : m.k === -1 ? '<span class="mk d">✕</span>' : '';
+  if (S.round === 3 && m.f) return '<span class="mk p">♥</span>';
+  return m.s ? `<span class="mk s">★${m.s}</span>` : '';
+}
+function thCls(q) {
+  if (S.round === 1) return q.m.k === 1 ? 'kept' : q.m.k === -1 ? 'dropped' : '';
+  if (S.round === 3 && q.m.f) return 'picked';
+  return '';
+}
+
+function renderViewer() {
+  const L = list(), r = S.round;
+  const empty = $('#stempty');
+  if (!L.length) {
+    empty.hidden = false; empty.innerHTML = emptyMsg();
+    pane.clear(); pane.cur = null;
+    $('#stinfo').hidden = true; $('#stbadge').innerHTML = '';
+    $('#side').innerHTML = `<div class="hint">${hintHTML(r)}</div>`;
+    $('#strip').innerHTML = '';
+    return;
+  }
+  empty.hidden = true; $('#stinfo').hidden = false;
+  const i = curIndex(L), p = L[i];
+  S.pos[r] = p.path;
+  const prev = pane.cur; pane.cur = p;
+  pane.load(fullUrl(p), !!(prev && pane.z && prev.g === p.g));
+
+  let info = `${fmt(i + 1)} / ${fmt(L.length)} · ${MULTI_DIR && p.path.includes('/') ? `<span class="dir">${esc(p.path.slice(0, p.path.lastIndexOf('/')))} /</span> ` : ''}${esc(p.name)}`;
+  if (p.time != null) info += ' · ' + fmtTime(p);
+  $('#stinfo').innerHTML = info;
+
+  const m = p.m; let b = '';
+  if (r === 1) b += m.k === 1 ? '<span class="bdg keep">살림</span>' : m.k === -1 ? '<span class="bdg drop">버림</span>' : '';
+  else {
+    if (m.t != null) b += `<span class="bdg tag">${esc(TAGS()[m.t])}</span>`;
+    if (m.s) b += `<span class="bdg star">★ ${m.s}</span>`;
+    if (r === 3 && m.f) b += '<span class="bdg pick">♥ 최종 선택</span>';
+  }
+  if (S.tray.includes(p.path)) b += '<span class="bdg tray">비교함</span>';
+  $('#stbadge').innerHTML = b;
+
+  $('#side').innerHTML = sideHTML(p);
+
+  // 아래 필름 띠
+  const a0 = Math.max(0, i - 8), b0 = Math.min(L.length, i + 9);
+  let h = '', lastG = null;
+  for (let j = a0; j < b0; j++) {
+    const q = L[j];
+    if (r === 1 && lastG !== null && q.g !== lastG) h += '<span class="gsep"></span>';
+    lastG = q.g;
+    h += `<button class="th ${thCls(q)} ${j === i ? 'cur' : ''} ${r === 1 && q.g === p.g ? 'curg' : ''}" data-i="${q.idx}" title="${esc(q.name)}">${thumbImg(q)}${markHTML(q)}</button>`;
+  }
+  const strip = $('#strip');
+  strip.innerHTML = h;
+  strip.querySelectorAll('img[data-t]').forEach(im => { if (!im.getAttribute('src')) needThumb(P[im.dataset.t]); });
+  const c = strip.querySelector('.cur');
+  if (c) strip.scrollLeft = c.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2;
+
+  // 미리 불러오기와 메모리 정리
+  const near = [L[i + 1], L[i + 2], L[i - 1]].filter(Boolean);
+  near.forEach(preload);
+  const keep = new Set([p.path, ...near.map(q => q.path)]);
+  if (cmp) cmp.paths.forEach(x => keep.add(x));
+  gcFull(keep);
+}
+
+function hintHTML(r) {
+  if (r === 1) return '← → 이전·다음 사진<br>Shift + ← → 이전·다음 묶음<br>사진 클릭 또는 Z: 100% 확대 · 휠: 확대·축소<br>Ctrl + Z 되돌리기 · G 모아 보기 · F 전체화면';
+  if (r === 2) return '1~5 별점 · 0 별점 지우기<br>별점을 매기면 다음 사진으로 넘어가요<br>Q W E R T… 장면 태그<br>Ctrl + Z 되돌리기 · G 모아 보기 · F 전체화면';
+  return 'Space 최종 선택·해제<br>1~5 별점 고치기 · C 비교함 · V 비교<br>Ctrl + Z 되돌리기 · G 모아 보기 · F 전체화면';
+}
+
+function sideHTML(p) {
+  const r = S.round, m = p.m, inTray = S.tray.includes(p.path);
+  let h = '';
+  if (r === 1) {
+    const g = G[p.g];
+    h += `<div class="pos">묶음 ${fmt(p.g + 1)} / ${fmt(G.length)} · ${g.length > 1 ? `비슷한 사진 ${g.length}장 중 ${g.indexOf(p) + 1}번째` : '한 장짜리 묶음'}</div>
+      <button class="act big keep ${m.k === 1 ? 'on' : ''}" data-a="keep"><span>살리기</span><kbd>↑</kbd></button>
+      <button class="act big drop ${m.k === -1 ? 'on' : ''}" data-a="drop"><span>버리기</span><kbd>↓</kbd></button>
+      ${g.length > 1 ? '<button class="act" data-a="dropRest"><span>묶음의 나머지 버리고 다음 묶음</span><kbd>D</kbd></button>' : ''}`;
+  } else {
+    if (r === 3) h += `<button class="act big pick ${m.f ? 'on' : ''}" data-a="pick"><span>${m.f ? '♥ 최종 선택됨' : '♡ 최종 선택'}</span><kbd>Space</kbd></button>`;
+    h += `<h4>별점</h4><div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="${(m.s || 0) >= n ? 'on' : ''}" data-a="star${m.s === n ? 0 : n}" title="${n}점 (숫자 ${n})">★</button>`).join('')}</div>`;
+    h += `<h4>장면</h4><div class="tags">${TAGS().map((t, k) => `<button class="tag ${m.t === k ? 'on' : ''}" data-a="tag${k}">${esc(t)}<kbd>${TAG_LABELS[k]}</kbd></button>`).join('')}</div>`;
+  }
+  h += `<h4>도구</h4>
+    <button class="act" data-a="tray"><span>${inTray ? '비교함에서 빼기' : '비교함에 담기'} (${S.tray.length}/4)</span><kbd>C</kbd></button>
+    <button class="act" data-a="compare" ${S.tray.length < 2 ? 'disabled' : ''}><span>나란히 비교하기</span><kbd>V</kbd></button>
+    <button class="act" data-a="zoom"><span>100% 확대 / 원래대로</span><kbd>Z</kbd></button>
+    <div class="hint">${hintHTML(r)}</div>`;
+  return h;
+}
+
+function cardCls(p) {
+  const m = p.m, r = S.round;
+  let c = 'card';
+  if (r === 1) { if (m.k === 1) c += ' kept'; else if (m.k === -1) c += ' dropped'; if (p.g % 2) c += ' godd'; }
+  if (r === 3 && m.f) c += ' picked';
+  if (S.tray.includes(p.path)) c += ' intray';
+  if (S.pos[r] === p.path) c += ' cur';
+  return c;
+}
+function cardBadge(p) {
+  const r = S.round;
+  const nm = `<span class="nm" title="${esc(p.path)}">${esc(p.name)}</span>`;
+  if (r === 1) return nm + '<span class="qa"><button class="k" data-a="keep" title="살리기">✓</button><button class="d" data-a="drop" title="버리기">✕</button></span>';
+  if (r === 2) return nm;
+  return nm + '<button class="heart" data-a="pick" title="최종 선택">♥</button>';
+}
+function cardMeta(p) {
+  const m = p.m;
+  if (S.round === 1) return '';
+  return (m.s ? `<span class="st">★ ${m.s}</span>` : '') + (m.t != null ? `<span class="tg">${esc(TAGS()[m.t])}</span>` : '');
+}
+function groupLabel(p) {
+  const g = G[p.g];
+  return S.round === 1 && g.length > 1 && g[0] === p ? `<span class="gl">비슷한 사진 ${g.length}장</span>` : '';
+}
+function renderGrid() {
+  const L = list(), grid = $('#grid');
+  if (!L.length) { gridSig = 'empty'; grid.innerHTML = `<div class="gempty">${emptyMsg()}</div>`; return; }
+  const ci = curIndex(L);
+  S.pos[S.round] = L[ci].path;
+  const sig = S.round + '|' + L.map(p => p.idx).join(',');
+  if (sig !== gridSig) {
+    gridSig = sig;
+    grid.innerHTML = L.map(p => `<div class="${cardCls(p)}" data-i="${p.idx}"><div class="ph">${p.tUrl ? thumbImg(p) : `<img data-t="${p.idx}" alt="" decoding="async">`}${groupLabel(p)}<div class="ov">${cardMeta(p)}</div></div><div class="cb">${cardBadge(p)}</div></div>`).join('');
+    for (const el of grid.children) if (!el.querySelector('img').getAttribute('src')) io.observe(el);
+  } else {
+    const els = grid.children;
+    for (let i = 0; i < L.length; i++) {
+      const el = els[i], p = L[i];
+      const c = cardCls(p); if (el.className !== c) el.className = c;
+      const b = cardBadge(p), cb = el.lastElementChild;
+      if (cb._h !== b) { cb.innerHTML = b; cb._h = b; }
+      const mt = cardMeta(p), ov = el.firstElementChild.lastElementChild;
+      if (ov._h !== mt) { ov.innerHTML = mt; ov._h = mt; }
+    }
+  }
+  if (scrollCur) {
+    scrollCur = false;
+    const el = grid.children[ci];
+    if (el) el.scrollIntoView({ block: 'center' });
+  }
+}
+
+/* ───────────── 나란히 비교 ───────────── */
+function openCompare() {
+  const ps = S.tray.map(x => PBY[x]).filter(Boolean);
+  if (ps.length < 2) return toast('비교할 사진을 2장 이상 담아 주세요 (C 키)');
+  if (cmp) closeCompare(true);
+  const el = document.createElement('div');
+  el.className = 'cmp';
+  el.innerHTML = `<div class="cmp-top"><b>나란히 비교</b><span class="muted small">사진을 클릭하거나 휠을 굴리면 모든 사진이 같은 곳을 함께 확대해요</span>
+      <span style="margin-left:auto"></span>
+      <button class="btn sm" data-a="clear">비교함 비우기</button>
+      <button class="btn sm" data-a="close">닫기 <kbd>Esc</kbd></button></div>
+    <div class="cmp-grid n${ps.length}">${ps.map(p => `<div class="cpane" data-i="${p.idx}">
+      <div class="cp-h"><span class="nm" title="${esc(p.path)}">${MULTI_DIR && p.path.includes('/') ? `<span class="dir">${esc(p.path.slice(0, p.path.lastIndexOf('/')))} /</span> ` : ''}${esc(p.name)}</span><span class="muted">${fmtTime(p)}</span><button class="x" data-a="remove" title="비교함에서 빼기">✕</button></div>
+      <div class="stage"></div><div class="cp-f"></div></div>`).join('')}</div>`;
+  document.body.appendChild(el);
+  const panes = [];
+  el.querySelectorAll('.cpane').forEach((pe, k) => {
+    const pp = new Pane(pe.querySelector('.stage'), src => panes.forEach(o => { if (o !== src) o.setView(src.z, src.cx, src.cy, src.s); }));
+    pp.load(fullUrl(ps[k]));
+    panes.push(pp);
+  });
+  cmp = { el, panes, ps, paths: ps.map(p => p.path) };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]');
+    if (!b) return;
+    b.blur();
+    const a = b.dataset.a, pe = b.closest('.cpane'), p = pe ? P[pe.dataset.i] : null;
+    if (a === 'close') return closeCompare();
+    if (a === 'clear') { S.tray = []; return closeCompare(); }
+    if (a === 'remove') { const i = S.tray.indexOf(p.path); if (i >= 0) S.tray.splice(i, 1); if (S.tray.length >= 2) return openCompare(); return closeCompare(); }
+    if (a === 'keep' || a === 'drop') { const v = a === 'keep' ? 1 : -1; return setKeep(p, p.m.k === v ? 0 : v, false); }
+    if (a === 'pick') return togglePick(p);
+    if (a.startsWith('star')) return setStar(p, +a.slice(4), false);
+  });
+  renderCmp();
+}
+function renderCmp() {
+  const r = S.round;
+  cmp.el.querySelectorAll('.cpane').forEach(pe => {
+    const p = P[pe.dataset.i], m = p.m;
+    pe.className = 'cpane' + (r === 1 ? (m.k === 1 ? ' kept' : m.k === -1 ? ' dropped' : '') : r === 3 && m.f ? ' picked' : '');
+    let h = '';
+    if (r === 1) h = `<button class="btn k ${m.k === 1 ? 'on' : ''}" data-a="keep">✓ 살리기</button><button class="btn d ${m.k === -1 ? 'on' : ''}" data-a="drop">✕ 버리기</button>`;
+    else {
+      if (r === 3) h += p.m.k === 1 ? `<button class="btn p ${m.f ? 'on' : ''}" data-a="pick">${m.f ? '♥ 선택됨' : '♡ 최종 선택'}</button>` : '<span class="muted">살리지 않은 사진</span>';
+      h += [1, 2, 3, 4, 5].map(n => `<button class="sb ${(m.s || 0) >= n ? 'on' : ''}" data-a="star${m.s === n ? 0 : n}">★</button>`).join('');
+    }
+    pe.querySelector('.cp-f').innerHTML = h;
+  });
+}
+function closeCompare(silent) {
+  if (!cmp) return;
+  cmp.panes.forEach(p => p.destroy());
+  cmp.el.remove(); cmp = null;
+  dirty();
+  if (!silent) renderAll();
+}
+
+/* ───────────── 사용법, 메뉴, 완료 ───────────── */
+function showHelp(r) {
+  const n = N();
+  const t = {
+    1: ['1단계 · 살리기', `마음에 드는 사진은 살리고, 아닌 사진은 버려요. 몇 초 안에 연달아 찍힌 비슷한 사진은 한 묶음으로 나와요. 묶음에서 제일 좋은 한두 장만 살리고 <kbd>D</kbd>로 나머지를 한꺼번에 버리면 훨씬 빨라요.<br>목표는 약 <b>${fmt(n * 10)}장</b>이에요. 고민되는 사진은 일단 살려 두세요.`,
+        [['↑', '살리기 (다음 사진으로 넘어가요)'], ['↓', '버리기'], ['D', '묶음의 나머지 버리고 다음 묶음으로'], ['← →', '이전·다음 사진'], ['Shift + ← →', '이전·다음 묶음']]],
+    2: ['2단계 · 별점', `살린 사진에 별점 1~5점을 매기고, 어떤 장면인지 태그를 붙여요. 별점을 매기면 다음 사진으로 넘어가요.<br>3단계에서는 별점 높은 사진을 추려서 보여줘요. ★4 이상이 약 <b>${fmt(n * 3)}장</b>이 되면 좋아요.`,
+        [['1 ~ 5', '별점'], ['0', '별점 지우기'], ['Q W E R T…', '장면 태그 (한 번 더 누르면 해제)'], ['← →', '이전·다음 사진']]],
+    3: ['3단계 · 최종 선택', `최종 <b>${n}장</b>을 골라요. 위에서 별점 조건을 바꿀 수 있어요.<br>비슷한 사진은 <kbd>C</kbd>로 비교함에 담고 <kbd>V</kbd>로 나란히 놓고 고르세요. 위쪽에 장면별로 몇 장 골랐는지 나오니 골고루 골라 보세요. 정확히 ${n}장이 되면 "셀렉 완료"를 누르세요.`,
+        [['Space', '최종 선택·해제'], ['1 ~ 5', '별점 고치기'], ['← →', '이전·다음 사진']]]
+  }[r];
+  const common = [['Z 또는 클릭', '100% 확대 (드래그로 이동)'], ['마우스 휠', '커서 위치를 중심으로 확대·축소'], ['C', '비교함에 담기 (최대 4장)'], ['V', '나란히 비교'], ['G', '크게 보기 ↔ 모아 보기'], ['F', '전체화면 (사진만 화면 가득)'], ['Ctrl + Z', '되돌리기']];
+  const rows = t[2].concat(common).map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join('');
+  modal(`<div class="eyebrow">사용법</div><h2>${t[0]}</h2><p>${t[1]}</p><div class="keys">${rows}</div>
+    <p class="muted small">고른 내용은 자동 저장돼요. 창을 닫았다가 같은 폴더를 다시 열면 이어서 할 수 있어요.</p>
+    <div class="actions"><button class="btn primary" onclick="closeModal()">시작하기</button></div>`);
+}
+function maybeHelp() {
+  if (S.seen[S.round]) return;
+  S.seen[S.round] = 1; dirty();
+  showHelp(S.round);
+}
+function showMenu() {
+  const o = modal(`<h2>메뉴</h2><div class="menu">
+      <button class="act" data-m="result"><span>지금까지 고른 사진 목록 보기</span></button>
+      ${SRC_ALL && new Set(SRC_ALL.entries.map(e => dirOf(e.path))).size > 1 ? '<button class="act" data-m="dirs"><span>볼 하위 폴더 다시 고르기</span></button>' : ''}
+      <button class="act" data-m="reopen"><span>다른 사진 폴더 열기 (지금 셀렉은 저장돼요)</span></button>
+      <button class="act" data-m="reset"><span>처음부터 다시 하기 (모든 선택 지우기)</span></button>
+    </div>
+    <p class="muted small">진행 상황은 이 컴퓨터의 브라우저에 자동 저장돼요. 같은 사진 폴더를 다시 열면 이어서 할 수 있어요.</p>`);
+  o.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const m = b.dataset.m;
+    if (m === 'result') showComplete();
+    else if (m === 'reopen') { closeModal(); openFolder(); }
+    else if (m === 'dirs') rechooseDirs();
+    else if (m === 'reset' && confirm('모든 별점과 선택을 지울까요? 되돌릴 수 없어요.')) {
+      for (const p of P) Object.keys(p.m).forEach(k => delete p.m[k]);
+      S.tray = []; S.pos = { 1: null, 2: null, 3: null }; S.filter = { 1: 'all', 2: 'all', 3: null }; S.round = 1; UNDO = [];
+      saveNow(); closeModal(); scrollCur = true; renderAll();
+    }
+  });
+}
+function finalList() { return P.filter(p => p.m.k === 1 && p.m.f); }
+function resultText() {
+  const L = finalList();
+  return `웨딩스냅 셀렉 (${L.length}장)\n` + L.map((p, i) => `${i + 1}. ${p.path}`).join('\n');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = $('#restext'); if (!ta) return false; ta.focus(); ta.select(); return document.execCommand('copy'); }
+}
+function showComplete() {
+  const L = finalList(), n = N(), done = L.length === n;
+  const o = modal(`<div class="result">
+    <div class="eyebrow">${done ? '셀렉 완료' : '중간 확인'}</div>
+    <h2>${done ? `${n}장을 모두 골랐어요` : `지금까지 ${L.length}장을 골랐어요 (목표 ${n}장)`}</h2>
+    ${done ? '<p>작가님께 보낼 때는 아래 목록을 복사해서 카톡에 붙여넣으면 돼요.</p>' : ''}
+    ${L.length ? `<div class="mini">${L.map(p => `<div>${thumbImg(p)}</div>`).join('')}</div>` : ''}
+    <textarea readonly id="restext" rows="${Math.min(12, Math.max(3, L.length + 2))}">${esc(resultText())}</textarea>
+    <div class="actions">
+      <button class="btn primary" id="copy">목록 복사</button>
+      ${window.showDirectoryPicker && L.length ? '<button class="btn" id="tofolder">고른 사진을 새 폴더로 저장</button>' : ''}
+      <button class="btn" onclick="closeModal()">닫기</button>
+    </div>
+    <p class="muted small" id="resmsg"></p></div>`);
+  L.forEach(p => { if (!p.tUrl) needThumb(p); });
+  $('#copy', o).onclick = async () => {
+    const ok = await copyText(resultText());
+    $('#resmsg').textContent = ok ? '복사했어요. 카카오톡이나 문자에 붙여넣어 보내 주세요.' : '자동 복사가 안 돼요. 위 목록을 직접 선택해서 복사해 주세요.';
+  };
+  const tf = $('#tofolder', o);
+  if (tf) tf.onclick = () => saveToFolder(L, tf);
+}
+async function saveToFolder(L, btn) {
+  let dest;
+  try { dest = await window.showDirectoryPicker({ id: 'wsel-dest', mode: 'readwrite' }); } catch (e) { return; }
+  const folder = `웨딩스냅_셀렉_${L.length}장`;
+  const label = btn.textContent;
+  btn.disabled = true;
+  try {
+    const sub = await dest.getDirectoryHandle(folder, { create: true });
+    const used = new Set();
+    let k = 0;
+    for (const p of L) {
+      let fn = p.name;
+      if (used.has(fn.toLowerCase())) { const dot = fn.lastIndexOf('.'); fn = fn.slice(0, dot) + '_' + (++k) + fn.slice(dot); }
+      used.add(fn.toLowerCase());
+      const fh = await sub.getFileHandle(fn, { create: true });
+      const w = await fh.createWritable();
+      await w.write(p.file); await w.close();
+      btn.textContent = `저장 중 ${used.size} / ${L.length}`;
+    }
+    btn.textContent = '저장 완료';
+    $('#resmsg').textContent = `'${dest.name}' 안의 '${folder}' 폴더에 ${L.length}장을 저장했어요.`;
+  } catch (e) {
+    btn.textContent = label; btn.disabled = false;
+    $('#resmsg').textContent = '저장하지 못했어요: ' + e.message;
+  }
+}
+
+/* ───────────── 키보드 ───────────── */
+document.addEventListener('keydown', e => {
+  if (!S || !$('#main')) return;
+  if (e.target.matches && e.target.matches('input,textarea')) return;
+  if ($('.overlay')) { if (e.key === 'Escape') closeModal(); return; }
+  const code = e.code;
+  if (cmp) {
+    if (code === 'Escape') closeCompare();
+    else if (code === 'KeyZ' && !e.ctrlKey && !e.metaKey) cmp.panes[0].toggle();
+    else if (code === 'KeyF' && !e.ctrlKey && !e.metaKey) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    }
+    return;
+  }
+  const r = S.round, v = S.view[r];
+  if ((e.ctrlKey || e.metaKey) && code === 'KeyZ') { e.preventDefault(); return undo(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (code === 'Space') e.preventDefault();
+  if (code === 'KeyG') return toggleView();
+  if (code === 'Slash' && e.shiftKey) return showHelp(r);
+  if (code === 'KeyV') return openCompare();
+  if (code === 'KeyF') return setFull(!isFull());
+  if (v !== 'viewer') return;
+  if (code === 'ArrowLeft') { e.preventDefault(); return e.shiftKey && r === 1 ? goGroup(-1) : go(-1); }
+  if (code === 'ArrowRight') { e.preventDefault(); return e.shiftKey && r === 1 ? goGroup(1) : go(1); }
+  if (code === 'Escape') { if (pane.z) pane.toggle(); else if (isFull()) setFull(false); return; }
+  const p = curP(); if (!p) return;
+  if (code === 'KeyZ') return pane.toggle();
+  if (code === 'KeyC') return toggleTray(p);
+  if (r === 1) {
+    if (code === 'ArrowUp') { e.preventDefault(); return setKeep(p, 1); }
+    if (code === 'ArrowDown') { e.preventDefault(); return setKeep(p, -1); }
+    if (code === 'KeyD') return dropRest();
+    return;
+  }
+  const dm = /^(?:Digit|Numpad)([0-5])$/.exec(code);
+  if (dm) return setStar(p, +dm[1]);
+  const ti = TAG_KEYS.indexOf(code);
+  if (ti >= 0) return setTag(p, ti);
+  if (r === 3 && (code === 'Space' || code === 'Enter')) { e.preventDefault(); return togglePick(p); }
+});
+
+/* ───────────── 시작 ───────────── */
+showWelcome();
+</script>
+</body>
+</html>
